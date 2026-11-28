@@ -1,0 +1,8 @@
+// next_prime is strictly greater than its argument.
+bind p = bigint_next_prime(bigint("97"));
+bind q = bigint_next_prime(p);
+print(p);
+print(q);
+print(bigint_is_prime(p * q));
+print(bigint_is_prime(q));
+print(bigint_next_prime(bigint("-7")));

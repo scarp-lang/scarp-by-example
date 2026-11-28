@@ -1,0 +1,8 @@
+// Inspect magnitude digits without converting the value to text.
+bind value = bigint("-000123450000000000000000");
+print(bigint_digits(value));
+print(bigint_digit_sum(value));
+print(bigint_trailing_zeros(value));
+print(bigint_sign(value));
+print(bigint_is_even(value));
+print(bigint_digits(bigint("-0")));

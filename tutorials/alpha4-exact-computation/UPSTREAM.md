@@ -1,0 +1,3 @@
+# Upstream provenance
+
+The two files `09-nested-aggregate-locals.srp` and `09-nested-aggregate-locals.stdout` are unmodified copies of the Scarp compiler's `examples/native_nested_aggregate_locals.srp` and `examples/native_nested_aggregate_locals.stdout` at [commit e620bdcb512fbe909b08f1b4cc625865e4cdf339](https://github.com/scarp-lang/scarp/tree/e620bdcb512fbe909b08f1b4cc625865e4cdf339). They retain the upstream Apache-2.0 license, included in LICENSE.upstream-apache-2.0.txt. The verifier compares their exact bytes with the immutable compiler checkout. The remaining lessons and verifier are original course material under the repository license.

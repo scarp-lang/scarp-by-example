@@ -1,0 +1,8 @@
+// A committee has no order; a ranked team does.
+bind committees = bigint_binomial(30, 5);
+bind rankings = bigint_permutation(30, 5);
+print(committees);
+print(rankings);
+print(rankings == committees * bigint_factorial(5));
+print(bigint_binomial(30, 25) == committees);
+print(bigint_binomial(0, 0));

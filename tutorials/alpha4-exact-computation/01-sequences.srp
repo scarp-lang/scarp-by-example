@@ -1,0 +1,9 @@
+// Compare consecutive Fibonacci terms and their recurrence.
+bind first = bigint_fibonacci(99);
+bind second = bigint_fibonacci(100);
+bind third = bigint_fibonacci(101);
+print(first);
+print(second);
+print(third);
+print(first + second == third);
+print(bigint_digits(third));
