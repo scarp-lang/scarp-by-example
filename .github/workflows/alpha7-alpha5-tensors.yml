@@ -1,0 +1,52 @@
+name: Verify Scarp v0.0.7-alpha.5 tensor and native workshop
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tutorials/alpha7-alpha5-tensors/**"
+      - "scripts/verify_alpha7_alpha5_tensors.py"
+      - "scripts/test_alpha7_alpha5_tensors.py"
+      - ".github/workflows/alpha7-alpha5-tensors.yml"
+  pull_request:
+    paths:
+      - "tutorials/alpha7-alpha5-tensors/**"
+      - "scripts/verify_alpha7_alpha5_tensors.py"
+      - "scripts/test_alpha7_alpha5_tensors.py"
+      - ".github/workflows/alpha7-alpha5-tensors.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    name: alpha.5 workshop / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scarp-lang/scarp
+          ref: e36ad4164244742bdfea65465783e274686dacda
+          path: .compiler-alpha5
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - name: Test release metadata, fixture identity and validation helpers
+        run: python -m unittest discover -s scripts -p test_alpha7_alpha5_tensors.py
+      - name: Compile the exact published source without updating dependency lockfile
+        run: cargo build --locked --offline --manifest-path .compiler-alpha5/Cargo.toml
+      - name: Verify source programs and executable outcomes
+        if: runner.os != 'Windows'
+        run: python scripts/verify_alpha7_alpha5_tensors.py --compiler .compiler-alpha5/target/debug/scarp --compiler-source .compiler-alpha5
+      - name: Verify source programs and executable outcomes (Windows)
+        if: runner.os == 'Windows'
+        run: python scripts/verify_alpha7_alpha5_tensors.py --compiler .compiler-alpha5/target/debug/scarp.exe --compiler-source .compiler-alpha5

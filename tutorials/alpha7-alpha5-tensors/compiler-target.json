@@ -1,0 +1,28 @@
+{
+  "version": "0.0.7-alpha.5",
+  "release_tag": "v0.0.7-alpha.5",
+  "source_commit": "e36ad4164244742bdfea65465783e274686dacda",
+  "status": "prerelease",
+  "release_url": "https://github.com/scarp-lang/scarp/releases/tag/v0.0.7-alpha.5",
+  "upstream_blobs": {
+    "tensor_learning.srp": "c59d44ae7545249c8bb67d5964daf8c29b2e2650",
+    "tensor_learning.stdout": "38a0ad014e3b776d73ae70f44d0a9050332661a7",
+    "tensor_or_network.srp": "a37c488d5068088245e07c4808f50f9956137f59",
+    "tensor_or_network.stdout": "2c719b43aed2c370a66e9fc2cd507f076026ec68",
+    "lifetime_windows.srp": "46308fc65e04e266b420ca043f586b10ebcbc52b",
+    "lifetime_windows.stdout": "9c579a3ddca3fc1ea49af07aec737e54c2ccc4a2",
+    "native_linux_exit.srp": "63f12015c190ed379f11dc6f3633fea0b38ab8fb"
+  },
+  "original_lessons": [
+    "integer_widths",
+    "tensor_shapes"
+  ],
+  "executable_examples": [
+    "tensor_learning",
+    "tensor_or_network",
+    "lifetime_windows",
+    "tensor_shapes",
+    "integer_widths"
+  ],
+  "native_executable": "native_linux_exit.srp"
+}
