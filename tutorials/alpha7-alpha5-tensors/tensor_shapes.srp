@@ -1,0 +1,7 @@
+// Exact shape, empty-axis, rank-zero and broadcast examples.
+bind data: tensor<float, 2, 0> = [];
+bind scalar = [tensor: <float> 3.0];
+print(data[1], tensor_sum_axis(data, 1), tensor_item(scalar));
+print(tensor_transpose(data), tensor_reshape(data, 0, 7));
+print(tensor_broadcast(scalar, 2, 2));
+print(tensor_sum(data), data == data);

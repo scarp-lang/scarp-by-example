@@ -1,0 +1,5 @@
+// Explicit conversions preserve type widths; shifts use the declared width.
+var flags: u8 = to_u8(129);
+flags <<= 1;
+bind counter: u64 = to_u64(bigint("18446744073709551615"));
+print(flags, counter);
