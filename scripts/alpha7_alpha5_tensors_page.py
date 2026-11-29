@@ -219,7 +219,7 @@ echo $?</code></pre>
 <p>The native emitter accepts a bounded pure scalar subset; tensor programs are
 not accepted as native programs. The exit status is 45.</p></section>
 <section class="lesson-notes" lang="hi"><h2>हिन्दी में अभ्यास</h2>
-<p>यह प्रोग्राम stdout नहीं छापता। \`main\` का परिणाम process exit status 45 है।
+<p>यह प्रोग्राम stdout नहीं छापता। <code>main</code> का परिणाम process exit status 45 है।
 यह सुविधा Linux x86-64 पर उपलब्ध है, अन्य प्लेटफ़ॉर्म पर नहीं।</p></section>
 <nav class="step-nav" aria-label="Workshop navigation">
 <a href="{escape(rel(page, INDEX))}">Workshop overview</a></nav></main>"""

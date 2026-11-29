@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import alpha7_alpha5_tensors_page as alpha5
+from build_site import EXPECTED_SITE_PAGES
 from build_site import build, highlight_scarp, page_shell, rel
 from test_alpha14_workshop_site import CodeText
 
@@ -83,7 +84,7 @@ class Alpha5WebsiteTests(unittest.TestCase):
             routes.append(alpha5.NATIVE_PATH)
             self.assertEqual(len(routes), len(set(routes)))
             self.assertEqual(len(routes), 7)
-            self.assertEqual(len(list(site.rglob("index.html"))), 98)
+            self.assertEqual(len(list(site.rglob("index.html"))), EXPECTED_SITE_PAGES)
             home = (site / "index.html").read_text(encoding="utf-8")
             self.assertIn(f'href="{alpha5.INDEX}"', home)
             hub = (site / alpha5.INDEX).read_text(encoding="utf-8")

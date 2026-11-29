@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
+from build_site import EXPECTED_SITE_PAGES
 from build_site import (
     build, escape, lesson_description, read_course, render_catalog,
     render_lesson, lesson_exec_command, visible_stdin, section_heading, table_cells, plain_markdown,
@@ -196,7 +197,7 @@ class SiteTests(unittest.TestCase):
                     ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
                 )
             ]
-            self.assertEqual(len(locations), 98)
+            self.assertEqual(len(locations), EXPECTED_SITE_PAGES)
             self.assertIn("https://scarp-lang.github.io/scarp-by-example/", locations)
             self.assertIn("https://scarp-lang.github.io/scarp-by-example/projects/", locations)
             self.assertIn("https://scarp-lang.github.io/scarp-by-example/projects/module-inspection/", locations)
@@ -281,7 +282,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(
                 sum('data-checkpoint-answer=' in page.read_text(encoding="utf-8")
                     for page in pages), 18)
-            self.assertEqual(len(list(output.rglob("index.html"))), 91)
+            self.assertEqual(len(list(output.rglob("index.html"))), EXPECTED_SITE_PAGES)
             search = json.loads((output / "search-index.json").read_text(encoding="utf-8"))
             self.assertEqual(len(search), 60)
             for item in search:
