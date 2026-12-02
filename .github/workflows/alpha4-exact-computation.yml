@@ -1,0 +1,50 @@
+name: Verify Scarp v0.0.7-alpha.4 exact computation workshop
+on:
+  pull_request:
+    paths:
+      - 'tutorials/alpha4-exact-computation/**'
+      - 'scripts/*alpha4_exact_computation.py'
+      - '.github/workflows/alpha4-exact-computation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tutorials/alpha4-exact-computation/**'
+      - 'scripts/*alpha4_exact_computation.py'
+      - '.github/workflows/alpha4-exact-computation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alpha4-exact-computation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  workshop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scarp-lang/scarp
+          ref: e620bdcb512fbe909b08f1b4cc625865e4cdf339
+          path: .compiler-alpha4
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - name: Test workshop safeguards
+        run: python -m unittest discover -s scripts -p 'test_alpha4_exact_computation.py'
+      - name: Build immutable compiler
+        run: cargo build --locked --offline --manifest-path .compiler-alpha4/Cargo.toml
+      - name: Verify lessons, failures and independent oracles
+        shell: bash
+        run: |
+          compiler=.compiler-alpha4/target/debug/scarp
+          if [ "$RUNNER_OS" = Windows ]; then compiler="$compiler.exe"; fi
+          python scripts/verify_alpha4_exact_computation.py --compiler "$compiler" --compiler-source .compiler-alpha4

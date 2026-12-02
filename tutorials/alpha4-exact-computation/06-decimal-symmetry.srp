@@ -1,0 +1,7 @@
+// Decimal reversal normalizes zeros while retaining the sign.
+print(bigint_reverse(bigint("-1200")));
+print(bigint_reverse(bigint("12345678901234567890")));
+print(bigint_is_palindrome(bigint("1234567890987654321")));
+print(bigint_is_palindrome(bigint("-121")));
+print(bigint_min(bigint("-17"), bigint("3")));
+print(bigint_max(bigint("-17"), bigint("3")));

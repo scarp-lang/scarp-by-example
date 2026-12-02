@@ -1,0 +1,12 @@
+// Result context determines T; the ordinary tag determines U.
+pure funcra blank<T>() -> list<T> {
+    return [list: <T>];
+}
+pure funcra keep<T, U>(items: list<T>, tag: U) -> list<T> {
+    return items;
+}
+bind numbers: list<integer> = keep(blank(), "scores");
+bind flags: list<boolean> = keep(tag: 7, items: blank());
+print(numbers);
+print(flags);
+print(list_len(numbers), list_len(flags));

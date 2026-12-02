@@ -1,0 +1,9 @@
+// Integer roots round down, not to the nearest integer.
+bind n = bigint("12345678901234567890");
+bind root = bigint_root(n, 2);
+print(root);
+print(root * root <= n);
+bind successor = root + bigint("1");
+print(successor * successor > n);
+print(bigint_is_perfect_square(root * root));
+print(bigint_is_perfect_square(bigint("-4")));

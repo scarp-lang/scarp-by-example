@@ -1,0 +1,5 @@
+# Keep the immutable compiler provenance and fixture bytes on Windows as well.
+*.srp text eol=lf
+*.stdout text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
