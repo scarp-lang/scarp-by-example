@@ -1,0 +1,106 @@
+name: Qualify a published compiler candidate
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact published version without leading v
+        required: true
+        type: string
+      commit:
+        description: Full peeled release tag commit (40 lowercase hex characters)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  qualify:
+    name: Candidate compatibility / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    env:
+      CANDIDATE_VERSION: ${{ inputs.version }}
+      CANDIDATE_COMMIT: ${{ inputs.commit }}
+    steps:
+      - name: Check out course
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test qualification helpers
+        run: python -m unittest discover -s scripts -p test_qualify_compiler_candidate.py
+      - name: Require published release and matching remote tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/qualify_compiler_candidate.py --version "$CANDIDATE_VERSION" --commit "$CANDIDATE_COMMIT" --publication-only
+      - name: Check out exact compiler source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scarp-lang/scarp
+          ref: ${{ inputs.commit }}
+          path: .compiler-candidate
+          persist-credentials: false
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - name: Build candidate offline
+        run: cargo build --locked --offline --manifest-path .compiler-candidate/Cargo.toml
+      - name: Run all candidate course suites
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          compiler=.compiler-candidate/target/debug/scarp
+          if [[ "$RUNNER_OS" == Windows ]]; then compiler="$compiler.exe"; fi
+          python scripts/qualify_compiler_candidate.py --version "$CANDIDATE_VERSION" --commit "$CANDIDATE_COMMIT" --compiler-source .compiler-candidate --compiler "$compiler" --report candidate-report.json --check-publication
+      - name: Preserve compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.run_attempt }}-${{ matrix.os }}
+          path: candidate-report.json
+          if-no-files-found: warn
+  review:
+    name: Require complete three-platform evidence
+    needs: qualify
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CANDIDATE_VERSION: ${{ inputs.version }}
+      CANDIDATE_COMMIT: ${{ inputs.commit }}
+      MATRIX_RESULT: ${{ needs.qualify.result }}
+    steps:
+      - name: Check out the same course revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test evidence aggregation
+        run: python -m unittest discover -s scripts -p test_review_candidate_reports.py
+      - name: Download candidate reports from this workflow run
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-${{ github.run_attempt }}-*
+          path: candidate-reports
+          merge-multiple: false
+      - name: Require complete consistent qualification results
+        shell: bash
+        env:
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+        run: |
+          matrix_result="$MATRIX_RESULT"
+          if [[ "$DOWNLOAD_OUTCOME" != success ]]; then matrix_result=failure; fi
+          python scripts/review_candidate_reports.py --reports candidate-reports --attempt "$GITHUB_RUN_ATTEMPT" --course-commit "$GITHUB_SHA" --version "$CANDIDATE_VERSION" --commit "$CANDIDATE_COMMIT" --matrix-result "$matrix_result" --output candidate-summary.json
+      - name: Preserve consolidated verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-summary-${{ github.run_attempt }}
+          path: candidate-summary.json
+          if-no-files-found: warn
