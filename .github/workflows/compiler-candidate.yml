@@ -1,5 +1,18 @@
 name: Qualify a published compiler candidate
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/compiler-candidate.yml'
+      - 'scripts/qualify_compiler_candidate.py'
+      - 'scripts/review_candidate_reports.py'
+      - 'scripts/verify_*.py'
+      - 'scripts/test_*.py'
+      - 'scripts/guided_labs.py'
+      - 'scripts/source_explorer.py'
+      - 'examples/**'
+      - 'tutorials/**'
+      - 'docs/compiler-target.json'
   workflow_dispatch:
     inputs:
       version:
@@ -12,6 +25,10 @@ on:
         type: string
 permissions:
   contents: read
+# Pull requests qualify an immutable published release; manual runs remain explicit.
+env:
+  CANDIDATE_VERSION: ${{ github.event_name == 'pull_request' && '0.0.8-alpha.1' || inputs.version }}
+  CANDIDATE_COMMIT: ${{ github.event_name == 'pull_request' && '1fb543716cdac3ecf99d271a071c3129cfc6ab86' || inputs.commit }}
 jobs:
   qualify:
     name: Candidate compatibility / ${{ matrix.os }}
@@ -21,16 +38,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15]
-    env:
-      CANDIDATE_VERSION: ${{ inputs.version }}
-      CANDIDATE_COMMIT: ${{ inputs.commit }}
     steps:
       - name: Check out course
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Test qualification helpers
-        run: python -m unittest discover -s scripts -p test_qualify_compiler_candidate.py
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts -p test_qualify_compiler_candidate.py
+          python -m unittest discover -s scripts -p test_verify_cli.py
       - name: Require published release and matching remote tag
         shell: bash
         env:
@@ -40,7 +57,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: scarp-lang/scarp
-          ref: ${{ inputs.commit }}
+          ref: ${{ env.CANDIDATE_COMMIT }}
           path: .compiler-candidate
           persist-credentials: false
       - name: Set up Rust
@@ -71,8 +88,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CANDIDATE_VERSION: ${{ inputs.version }}
-      CANDIDATE_COMMIT: ${{ inputs.commit }}
       MATRIX_RESULT: ${{ needs.qualify.result }}
     steps:
       - name: Check out the same course revision

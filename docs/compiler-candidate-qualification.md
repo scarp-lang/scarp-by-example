@@ -1,12 +1,20 @@
 # Qualify a new Scarp release without migrating the course
 
 A released compiler may change CLI behavior, diagnostics, or the semantics of
-existing lessons. This manual three-platform workflow tests a published
+existing lessons. This three-platform workflow tests a published
 candidate independently from the active numbered course pin and historical
 workshops. It never deploys Pages, changes fixtures, publishes a release or
 updates a compiler pin.
 
-1. Confirm the compiler release exists and obtain its exact peeled tag commit.
+Pull requests targeting `main` that change qualification or course-verification
+inputs automatically qualify the published **v0.0.8-alpha.1** release at
+`1fb543716cdac3ecf99d271a071c3129cfc6ab86`. The workflow tests the PR merge
+revision, not the moving compiler main branch. This is a candidate only: the
+active numbered-course pin is unchanged. Update the explicit PR candidate in a
+reviewed change when a newer published release is selected. Manual dispatch
+continues to require an explicit version and commit.
+
+1. For a manual run, confirm the release exists and obtain its exact peeled tag commit.
    In GitHub Actions, open **Qualify a published compiler candidate**, choose
    **Run workflow**, and supply the version without `v` and the full 40-character
    commit. The workflow checks published metadata and the remote tag before
