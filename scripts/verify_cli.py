@@ -145,14 +145,16 @@ def smoke_test(compiler: Path, timeout: int = 15, *, expected_version: str | Non
 
 
 def scaffold_contract(version: str) -> tuple[str, bytes, bytes]:
-    """Keep historical scaffolding distinct from published alpha.20."""
+    """Keep historical scaffolding distinct from reviewed v2 releases."""
     legacy = b"scarp-project: 1\nname: first-project\nentry: src/main.srp\n"
     modern = (b'project "first-project" {\n'
               b'    version: "0.1.0"\n'
               b'    entry: "src/main.srp"\n'
               b'    type: "application"\n'
               b'    dependencies {}\n}\n')
-    if version == "0.0.6-alpha.20":
+    # v0.0.8-alpha.1: released compiler 1fb543716cdac3ecf99d271a071c3129cfc6ab86
+    # src/project.rs and tests/scarp_projects_v2.rs preserve the v2 contract.
+    if version in {"0.0.6-alpha.20", "0.0.8-alpha.1"}:
         return "scarp.project", modern, modern.replace(b"src/main.srp", b"../outside.srp")
     if version in {"0.0.6-alpha.14", "0.0.6-alpha.19"}:
         return "Scarp.project", legacy, legacy.replace(b"src/main.srp", b"../outside.srp")
@@ -179,7 +181,7 @@ def project_smoke(compiler: Path, timeout: int, *, version: str) -> None:
         names = {entry.name for entry in project.iterdir()}
         if manifest_name not in names or ({"Scarp.project", "scarp.project"} - {manifest_name}) & names:
             raise CliSmokeError("create wrote an unexpected manifest filename")
-        if version == "0.0.6-alpha.20":
+        if manifest_name == "scarp.project":
             for directory in ("src", "tests", "examples"):
                 if not (project / directory).is_dir():
                     raise CliSmokeError(f"create omitted v2 scaffold directory {directory}")

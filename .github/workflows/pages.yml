@@ -17,7 +17,7 @@ jobs:
   build:
     name: Verify and generate catalog
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out course
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +55,14 @@ jobs:
           repository: scarp-lang/scarp
           ref: b1a9347f93540fdf95b0ddecba4adc55a3b4bb98
           path: .compiler-alpha20
+          persist-credentials: false
+
+      - name: Check out independently pinned v0.0.7-alpha.5 workshop compiler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: scarp-lang/scarp
+          ref: e36ad4164244742bdfea65465783e274686dacda
+          path: .compiler-alpha7-alpha5
           persist-credentials: false
 
       - name: Set up Rust
@@ -129,6 +137,12 @@ jobs:
       - name: Verify all exact-values programs and negative cases before publishing
         run: python scripts/verify_alpha20_exact_values.py --compiler .compiler-alpha20/target/debug/scarp --compiler-source .compiler-alpha20
 
+      - name: Build independently pinned v0.0.7-alpha.5 compiler
+        run: cargo build --locked --offline --manifest-path .compiler-alpha7-alpha5/Cargo.toml
+
+      - name: Verify tensor and native workshop before publication
+        run: python scripts/verify_alpha7_alpha5_tensors.py --compiler .compiler-alpha7-alpha5/target/debug/scarp --compiler-source .compiler-alpha7-alpha5
+
       - name: Generate static course catalog
         run: python scripts/build_site.py
 
@@ -136,18 +150,18 @@ jobs:
         run: python scripts/audit_site.py --site dist
 
       - name: Configure Pages
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/configure-pages@v5
 
       - name: Upload verified site
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     name: Publish verified catalog
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
