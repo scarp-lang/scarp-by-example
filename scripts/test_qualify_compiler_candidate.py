@@ -133,7 +133,14 @@ class CandidateTests(unittest.TestCase):
         path = candidate.ROOT / ".github/workflows/compiler-candidate.yml"
         text = path.read_text(encoding="utf-8")
         self.assertIn("os: [ubuntu-latest, windows-latest, macos-15]", text)
-        self.assertIn("ref: ${{ inputs.commit }}", text)
+        self.assertIn(
+            "  CANDIDATE_COMMIT: ${{ github.event_name == 'pull_request' && "
+            "'1fb543716cdac3ecf99d271a071c3129cfc6ab86' || inputs.commit }}",
+            text,
+        )
+        checkout = text.split("- name: Check out exact compiler source", 1)[1].split("- name:", 1)[0]
+        self.assertIn("repository: scarp-lang/scarp", checkout)
+        self.assertIn("ref: ${{ env.CANDIDATE_COMMIT }}", checkout)
         self.assertIn("cargo build --locked --offline", text)
         self.assertLess(text.index("--publication-only"), text.index("Check out exact compiler source"))
         self.assertIn("if: always()", text)
