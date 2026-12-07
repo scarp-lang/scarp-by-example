@@ -1,0 +1,13 @@
+// A real zero reading must not be mistaken for an absent reading.
+funcra report(label: string, reading: option<integer>) -> unit {
+    match on reading {
+        case Some(value) { print(label, value); }
+        case None { print(label, "unavailable"); }
+    }
+}
+
+bind readings = [array: 12, 0, 5];
+report("First:", array_get(readings, 0));
+report("Second:", array_get(readings, 1));
+report("Fourth:", array_get(readings, 3));
+report("Empty:", array_get([array: <integer>], 0));

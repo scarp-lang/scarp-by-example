@@ -1,0 +1,5 @@
+Exact hit: 3 7 true
+Early hit: 1 8 true
+No hit: 3 -1 false
+Empty input: 0 0 false
+Empty prefix hit: 0 0 true

@@ -1,0 +1,12 @@
+// A request can be absent even when the playlist itself is valid.
+pure funcra selection(title: option<string>) -> string {
+    match on title {
+        case Some(track) { return track; }
+        case None { return "No track at that index"; }
+    }
+}
+
+bind playlist = [list: "First Light", "Blue Hour"];
+print(selection(list_get(playlist, 1)));
+print(selection(list_get(playlist, -1)));
+print(selection(list_get(playlist, list_len(playlist))));

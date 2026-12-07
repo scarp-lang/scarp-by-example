@@ -8,6 +8,8 @@ Scarp by Example is the hands-on companion to the Scarp programming language. Le
 
 > **Development-stage language:** Scarp syntax can change between prereleases. This repository tests **Scarp v0.0.6-alpha.20 at exact source commit `b1a9347f93540fdf95b0ddecba4adc55a3b4bb98`** for CI. Do not assume that a lesson compatible with compiler `main` will run unchanged on an older download. See [compatibility](docs/compatibility.md).
 
+**New in v0.0.8-alpha.1:** [Safe collection lookups](tutorials/v008-alpha1-safe-lookups/README.md) is a separate English/Hindi workshop for Option-returning array, list, and map lookups and the generic `MapKey` constraint. It does not change the numbered course pin.
+
 ## Online lessons
 
 The [learning portal](https://scarp-lang.github.io/scarp-by-example/) now provides **a dedicated URL for every runnable lesson**, plus six chapter overview pages, source code, byte-exact expected output, previous/next lesson navigation, direct chapter-to-chapter journeys and last-lesson lab handoffs, English/Hindi explanations with exercises, bilingual source-aware lesson search with chapter filters and shareable links and compiler-source previews, optional **on-device lesson completion and resume**, and dark/light themes. It remains a static GitHub Pages site: Scarp code executes locally with the compiler, **not** in the browser. The [Pages workflow](.github/workflows/pages.yml) validates all lessons before publishing and runs an independent, offline [site-integrity audit](scripts/audit_site.py) for internal links, anchor IDs, assets, canonical URLs and sitemap coverage. A broken navigation link now blocks Pages deployment.

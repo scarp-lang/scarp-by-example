@@ -1,0 +1,16 @@
+import "prefix.srp" as prefix;
+
+funcra show(label: string, values: integers, target: integer) -> unit {
+    bind counted = prefix.by_repeat(values, target);
+    bind guarded = prefix.by_while(values, target);
+    assert(counted == guarded);
+    bind (consumed, total, hit) = guarded;
+    print(label, consumed, total, hit);
+}
+
+// A hit before 99 proves the scan stops when the target is first met.
+show("Exact hit:", [integer: 4, -6, 9, 99], 7);
+show("Early hit:", [integer: 8, -30, 22], 7);
+show("No hit:", [integer: 4, -6, 1], 7);
+show("Empty input:", [integer:], 7);
+show("Empty prefix hit:", [integer: -10, 7], 0);
