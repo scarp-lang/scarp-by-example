@@ -1,0 +1,25 @@
+// Keep the original key and value types when looking up a map entry.
+pure funcra lookup<K: MapKey, V>(items: map<K, V>, key: K) -> option<V> {
+    return map_get(items, key);
+}
+
+bind settings = [map: "preview": false];
+bind labels = [map: 42: "calibration"];
+bind switches = [map: false: 7];
+
+match on lookup(settings, "preview") {
+    case Some(value) { print("Preview setting:", value); }
+    case None { print("No preview setting"); }
+}
+match on lookup(settings, "autosave") {
+    case Some(value) { print("Autosave setting:", value); }
+    case None { print("No autosave setting"); }
+}
+match on lookup(labels, 42) {
+    case Some(value) { print("Job label:", value); }
+    case None { print("No job label"); }
+}
+match on lookup(switches, false) {
+    case Some(value) { print("Switch ID:", value); }
+    case None { print("No switch ID"); }
+}
