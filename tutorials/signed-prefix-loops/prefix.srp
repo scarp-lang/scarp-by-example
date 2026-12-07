@@ -1,0 +1,27 @@
+// Result: (how many values were read, their sum, whether that sum reached target).
+pub pure funcra by_while(values: integers, target: integer) -> tuple<integer, integer, boolean> {
+    var consumed = 0;
+    var total = 0;
+    // Invariant at the guard: total is the sum of exactly the first consumed entries.
+    // The body only runs while consumed is a valid index.
+    while consumed < ints_len(values) and total < target {
+        total += values[consumed];
+        consumed += 1;
+    }
+    return (consumed, total, total >= target);
+}
+
+pub pure funcra by_repeat(values: integers, target: integer) -> tuple<integer, integer, boolean> {
+    if target <= 0 {
+        // The empty prefix already meets the target.
+        return (0, 0, true);
+    }
+    var consumed = 0;
+    var total = 0;
+    repeat ints_len(values) as index {
+        total += values[index];
+        consumed = index + 1;
+        if total >= target { break; }
+    }
+    return (consumed, total, total >= target);
+}
