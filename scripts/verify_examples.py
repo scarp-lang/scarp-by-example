@@ -23,9 +23,11 @@ def read_optional_stdin(input_path: Path) -> bytes:
     Unlike stdout, CRLF is meaningful input and must not be rewritten. Keep
     fixtures UTF-8 and small enough for a deterministic introductory course.
     """
-    if not input_path.exists():
+    try:
+        with input_path.open("rb") as fixture:
+            data = fixture.read(MAX_STDIN_BYTES + 1)
+    except FileNotFoundError:
         return b""
-    data = input_path.read_bytes()
     if len(data) > MAX_STDIN_BYTES:
         raise VerificationError(f"{input_path}: stdin fixture exceeds {MAX_STDIN_BYTES} bytes")
     try:
@@ -71,8 +73,9 @@ def discover_examples(examples_root: Path) -> list[tuple[Path, Path]]:
         relative = lesson.relative_to(examples_root)
         if len(relative.parts) != 2:
             raise VerificationError(f"lesson must live directly in its section: {relative}")
-        if not relative.parts[0][:2].isdigit() or not relative.name[:2].isdigit():
-            raise VerificationError(f"lesson and section must have numeric prefixes: {relative}")
+        prefixes = (relative.parts[0][:2], relative.name[:2])
+        if not all(prefix.isascii() and prefix.isdigit() for prefix in prefixes):
+            raise VerificationError(f"lesson and section must have ASCII numeric prefixes: {relative}")
         if relative.parts[0][2:3] != "-" or relative.stem[2:3] != "-":
             raise VerificationError(f"lesson and section must use NN-name prefixes: {relative}")
         chapter_numbers.setdefault(relative.parts[0], []).append(int(relative.name[:2]))
@@ -105,13 +108,14 @@ def read_expected_stdout(expected_path: Path) -> bytes:
 
 def verify_one(compiler: Path, lesson: Path, expected_path: Path, timeout: int) -> None:
     expected = read_expected_stdout(expected_path)
-    provided_stdin = read_optional_stdin(lesson.with_suffix(".stdin"))
+    stdin_path = lesson.with_suffix(".stdin")
+    read_optional_stdin(stdin_path)
     for command in ("verify", "exec"):
         # Explicit input files are reproducible across terminals and CI hosts.
         # A .stdin fixture opts into interactive prompts when executing.
         args = [str(compiler), command]
-        if command == "exec" and lesson.with_suffix(".stdin").is_file():
-            args += ["--interactive", "--input-file", str(lesson.with_suffix(".stdin"))]
+        if command == "exec" and stdin_path.is_file():
+            args += ["--interactive", "--input-file", str(stdin_path)]
         args.append(str(lesson))
         try:
             result = subprocess.run(
@@ -134,6 +138,11 @@ def verify_one(compiler: Path, lesson: Path, expected_path: Path, timeout: int) 
             raise VerificationError(
                 f"{lesson}: static verify must be silent on success; "
                 f"stdout={result.stdout!r}, stderr={result.stderr!r}"
+            )
+        if command == "exec" and result.stderr:
+            raise VerificationError(
+                f"{lesson}: exec must keep stderr empty on success; "
+                f"stderr={result.stderr!r}"
             )
         if command == "exec" and result.stdout != expected:
             raise VerificationError(

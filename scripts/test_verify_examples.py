@@ -50,6 +50,26 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(VerificationError, "numeric prefixes"):
             discover_examples(self.examples)
 
+    def test_rejects_non_ascii_lesson_digits_before_integer_conversion(self):
+        for prefix in ("²²", "०१", "０１"):
+            with self.subTest(prefix=prefix):
+                fixture = self.examples / "01-basics" / f"{prefix}-hello"
+                self.add_lesson(fixture.name)
+                try:
+                    with self.assertRaisesRegex(VerificationError, "ASCII numeric prefixes"):
+                        discover_examples(self.examples)
+                finally:
+                    fixture.with_suffix(".srp").unlink()
+                    fixture.with_suffix(".stdout").unlink()
+
+    def test_rejects_non_ascii_section_prefix(self):
+        section = self.examples / "०१-basics"
+        section.mkdir()
+        (section / "01-hello.srp").write_bytes(b"print(1);")
+        (section / "01-hello.stdout").write_bytes(b"1\n")
+        with self.assertRaisesRegex(VerificationError, "ASCII numeric prefixes"):
+            discover_examples(self.examples)
+
     def test_rejects_duplicate_lesson_numbers_in_a_chapter(self):
         self.add_lesson("01-hello")
         self.add_lesson("01-another")
@@ -151,6 +171,17 @@ class RunnerCommandTests(unittest.TestCase):
                 ["verify", "exec"],
             )
 
+    def test_success_with_matching_stdout_and_nonempty_stderr_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lesson = Path(directory) / "01-hello.srp"
+            stdout = lesson.with_suffix(".stdout")
+            stdout.write_bytes(b"hello\n")
+            checked = subprocess.CompletedProcess(["scarp"], 0, b"", b"")
+            executed = subprocess.CompletedProcess(["scarp"], 0, b"hello\n", b"warning\n")
+            with patch("verify_examples.subprocess.run", side_effect=[checked, executed]):
+                with self.assertRaisesRegex(VerificationError, "exec must keep stderr empty"):
+                    verify_one(Path("scarp"), lesson, stdout, 5)
+
     def test_verifier_rejects_output_during_static_verify(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -210,6 +241,22 @@ class StdinFixtureTests(unittest.TestCase):
         (self.chapter / "02-orphan.stdin").write_bytes(b"ignored\n")
         with self.assertRaisesRegex(VerificationError, "orphaned stdin"):
             discover_examples(self.chapter.parent)
+
+    def test_stdin_fixture_is_read_only_to_the_limit_plus_one_byte(self):
+        fixture = self.source.with_suffix(".stdin")
+        with patch.object(Path, "open") as opened:
+            read = opened.return_value.__enter__.return_value.read
+            read.return_value = b"a" * (MAX_STDIN_BYTES + 1)
+            with self.assertRaisesRegex(VerificationError, "exceeds"):
+                read_optional_stdin(fixture)
+            opened.assert_called_once_with("rb")
+            read.assert_called_once_with(MAX_STDIN_BYTES + 1)
+
+    def test_stdin_fixture_exact_limit_is_accepted(self):
+        fixture = self.source.with_suffix(".stdin")
+        data = b"a" * MAX_STDIN_BYTES
+        fixture.write_bytes(data)
+        self.assertEqual(read_optional_stdin(fixture), data)
 
     def test_invalid_utf8_and_oversize_rejected(self):
         fixture = self.source.with_suffix(".stdin")
