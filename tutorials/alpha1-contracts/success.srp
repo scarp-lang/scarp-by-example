@@ -1,0 +1,5 @@
+import "lib/reservation.srp" as allocation;
+
+print(allocation.reserve(10));
+print(allocation.reserve(end: 18, start: 10, count: 2));
+print(allocation.reserve(count: 0, start: 10));

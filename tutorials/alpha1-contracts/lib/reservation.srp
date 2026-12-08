@@ -1,0 +1,10 @@
+// अनुबंध / Contracts: defaults run in parameter order before runtime checks.
+pub funcra reserve(start: integer, count: integer = 3, end: integer = start + count) -> integer
+    needs count >= 0;
+    needs end >= start;
+    ensures result <= end;
+    ensures result >= start;
+{
+    print("body", start, count, end);
+    return start + count;
+}

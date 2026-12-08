@@ -125,6 +125,10 @@ The lessons and runnable examples are free to use. To help maintain the Scarp ec
 
 **License:** [MIT](LICENSE) for this learning repository. Some compiler-source examples originated in the separately licensed [Scarp compiler repository](https://github.com/scarp-lang/scarp); preserve upstream attribution and applicable licensing when reusing material. No stable Scarp by Example release is announced.
 
+## Runtime contracts on v0.0.8-alpha.1
+
+[English](tutorials/alpha1-contracts/README.md) · [हिन्दी](tutorials/alpha1-contracts/README.hi.md). Trace defaults, named arguments, preconditions and postconditions across an imported function. Five runnable files show which failures pass static verification, where the runtime diagnostics point, and why buffered output remains private after failure. This workshop has its own compiler pin and does not repin the numbered course.
+
 ## Independently pinned alpha.20 exact-values workshop
 
 [Online workshop](https://scarp-lang.github.io/scarp-by-example/workshops/alpha20-exact-values/) · [English](tutorials/alpha20-exact-values/README.md) · [हिन्दी](docs/hi/alpha20-exact-values.md). Five programs demonstrate exact decimal literals, rounding, persistent tuple member replacement and lexicographic numeric tuple comparison. The workshop retains its own immutable compiler pin and three-platform verification even when the active numbered course uses the same release.

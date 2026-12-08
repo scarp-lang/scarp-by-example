@@ -1,0 +1,4 @@
+import "lib/reservation.srp" as allocation;
+
+print("queued: पहले");
+print(allocation.reserve(start: (-9223372036854775807 - 1), count: -1));

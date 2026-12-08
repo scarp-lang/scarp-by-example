@@ -1,0 +1,4 @@
+import "lib/reservation.srp" as allocation;
+
+print("queued: पहले");
+print(allocation.reserve(start: 10, count: 4, end: 13));
