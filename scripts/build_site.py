@@ -29,7 +29,7 @@ REPOSITORY = "https://github.com/scarp-lang/scarp-by-example"
 COMPILER = "https://github.com/scarp-lang/scarp"
 PUBLIC_SITE = "https://scarp-lang.github.io/scarp-by-example/"
 # Exact, independent route-count contract. Increase only with explicit new pages.
-EXPECTED_SITE_PAGES = 98
+EXPECTED_SITE_PAGES = 99
 
 
 @dataclass(frozen=True)

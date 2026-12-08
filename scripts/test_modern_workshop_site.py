@@ -43,7 +43,7 @@ class ModernWorkshopSiteTests(unittest.TestCase):
     def test_generated_page_is_discoverable_and_counted(self):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
-            self.assertEqual(build(output), 60)
+            self.assertEqual(build(output), 61)
             self.assertEqual(len(list(output.rglob("index.html"))), EXPECTED_SITE_PAGES)
             page = output / "workshops/modern-collections/index.html"
             self.assertTrue(page.is_file())

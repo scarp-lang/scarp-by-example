@@ -59,7 +59,7 @@ class SourceNavigationWorkshopTests(unittest.TestCase):
     def test_website_build_and_sitemap_include_workshop(self):
         with tempfile.TemporaryDirectory() as directory:
             dest = Path(directory)
-            self.assertEqual(build(dest), 60)
+            self.assertEqual(build(dest), 61)
             self.assertEqual(len(list(dest.rglob("index.html"))), EXPECTED_SITE_PAGES)
             self.assertTrue((dest / "projects/source-navigation/index.html").is_file())
             self.assertTrue((dest / "reference-explorer.js").is_file())

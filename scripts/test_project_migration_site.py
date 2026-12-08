@@ -30,7 +30,7 @@ class MigrationSiteTests(unittest.TestCase):
     def test_site_links_to_migration_and_sitemaps_it(self):
         with tempfile.TemporaryDirectory() as temporary:
             site = Path(temporary)
-            self.assertEqual(build(site), 60)
+            self.assertEqual(build(site), 61)
             self.assertEqual(len(list(site.rglob("index.html"))), EXPECTED_SITE_PAGES)
             migration = site / "projects/migration/index.html"
             self.assertTrue(migration.is_file())

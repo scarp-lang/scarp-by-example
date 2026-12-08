@@ -1,0 +1,37 @@
+name: Alpha.1 contract workshop
+on:
+  push:
+    branches: [main]
+    paths: ['tutorials/alpha1-contracts/**', 'scripts/verify_alpha1_contracts.py', '.github/workflows/alpha1-contracts.yml']
+  pull_request:
+    paths: ['tutorials/alpha1-contracts/**', 'scripts/verify_alpha1_contracts.py', '.github/workflows/alpha1-contracts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    name: Alpha.1 contracts / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scarp-lang/scarp
+          ref: 1fb543716cdac3ecf99d271a071c3129cfc6ab86
+          path: .compiler-v008-alpha1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - run: cargo build --locked --offline --manifest-path .compiler-v008-alpha1/Cargo.toml
+      - if: runner.os != 'Windows'
+        run: python scripts/verify_alpha1_contracts.py --compiler .compiler-v008-alpha1/target/debug/scarp --compiler-source .compiler-v008-alpha1
+      - if: runner.os == 'Windows'
+        run: python scripts/verify_alpha1_contracts.py --compiler .compiler-v008-alpha1/target/debug/scarp.exe --compiler-source .compiler-v008-alpha1

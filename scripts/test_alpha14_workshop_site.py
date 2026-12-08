@@ -93,7 +93,7 @@ class PublishedAlpha14WebsiteTests(unittest.TestCase):
         self.assertIn(PIN, page)
         self.assertIn("PUBLISHED SCARP", page)
         self.assertIn('lang="hi"', page)
-        self.assertIn("60 numbered lessons", page)
+        self.assertIn("61 numbered lessons", page)
         self.assertEqual(page.count('class="lab-card"'), 2)
         for _, slug, heading, *_ in ALPHA14_WORKSHOP:
             self.assertIn(heading, page)
@@ -103,7 +103,7 @@ class PublishedAlpha14WebsiteTests(unittest.TestCase):
     def test_build_adds_four_workshop_routes_without_changing_progress_inventory(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            self.assertEqual(build(out), 60)
+            self.assertEqual(build(out), 61)
             pages = sorted((out / "workshops/structured-patterns").rglob("index.html"))
             self.assertEqual(len(pages), 4)
             self.assertEqual(len(list(out.rglob("index.html"))), EXPECTED_SITE_PAGES)
@@ -118,7 +118,7 @@ class PublishedAlpha14WebsiteTests(unittest.TestCase):
                     route.removesuffix("index.html"), sitemap,
                 )
             search = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(search), 60)
+            self.assertEqual(len(search), 61)
             self.assertNotIn("structured-patterns", json.dumps(search))
 
     def test_malformed_pin_and_unknown_examples_fail_closed(self):

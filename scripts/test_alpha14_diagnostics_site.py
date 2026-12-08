@@ -60,7 +60,7 @@ class Alpha14DiagnosticSiteTests(unittest.TestCase):
     def test_site_adds_one_page_without_polluting_progress(self):
         with tempfile.TemporaryDirectory() as root:
             output = Path(root)
-            self.assertEqual(build(output), 60)
+            self.assertEqual(build(output), 61)
             index_files = list(output.rglob("index.html"))
             self.assertEqual(len(index_files), EXPECTED_SITE_PAGES)
             route = "workshops/structured-patterns/diagnostics/index.html"
@@ -73,7 +73,7 @@ class Alpha14DiagnosticSiteTests(unittest.TestCase):
             overview = (output / "workshops/structured-patterns/index.html").read_text(encoding="utf-8")
             self.assertIn('href="diagnostics/index.html"', overview)
             search = json.loads((output / "search-index.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(search), 60)
+            self.assertEqual(len(search), 61)
             self.assertNotIn("missing-tuple-comma", json.dumps(search))
 
 
