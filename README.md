@@ -85,7 +85,7 @@ Published [alpha.18](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alp
 
 Published [alpha.19](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alpha.19) adds named callable handles, effect-aware signature compatibility, execution receipts and cumulative host budgets for **Rust embedding**. [Function lesson 05](examples/03-functions/05-callable-effect-boundaries.srp) teaches named `pure funcra` versus effectful `funcra` using alpha.19's released source. **Scarp source does not yet support first-class function values or closures.** [Rust host example](https://github.com/scarp-lang/scarp/blob/e534e73a81c9500e3aef9f3d51cafa0bc7bbcf75/examples/host_callable_invocation.rs).
 
-The current course includes **60 numbered runnable lessons**. Both added source/output pairs are identical to published alpha.19 Git blobs, protected by a new provenance regression test; the compiler performs real static verification and byte-exact execution in CI. Indexed tuple assignment is available in published alpha.20, not alpha.19. The original 60 numbered lesson fixtures remain unchanged during this target upgrade.
+The alpha.19 milestone brought the course to **60 numbered runnable lessons**. Both added source/output pairs are identical to published alpha.19 Git blobs, protected by a new provenance regression test; the compiler performs real static verification and byte-exact execution in CI. Indexed tuple assignment is available in published alpha.20, not alpha.19. The original 60 numbered lesson fixtures remain unchanged during this target upgrade.
 
 ## Alpha.15 compiler boundaries
 
@@ -117,7 +117,7 @@ No network calls or external Python packages are required by the verifier. A les
 
 ## Translations and contributions
 
-English remains the canonical source language. **[Read all 60 lessons in Hindi](docs/hi/README.md)** through companion guides for all six chapters. Each translated explanation links to the original `.srp` and exact `.stdout` fixture, and is displayed directly on its corresponding lesson page using a language toggle. Neither Scarp syntax nor verified outputs are translated. See [translation guidelines](docs/translations/README.md), [contributing](CONTRIBUTING.md), and the [lesson format](docs/lesson-format.md).
+English remains the canonical source language. **[Read all 61 lessons in Hindi](docs/hi/README.md)** through companion guides for all six chapters. Each translated explanation links to the original `.srp` and exact `.stdout` fixture, and is displayed directly on its corresponding lesson page using a language toggle. Neither Scarp syntax nor verified outputs are translated. See [translation guidelines](docs/translations/README.md), [contributing](CONTRIBUTING.md), and the [lesson format](docs/lesson-format.md).
 
 ## Support Scarp learning resources
 

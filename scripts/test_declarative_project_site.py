@@ -27,7 +27,7 @@ class ModernProjectSiteTests(unittest.TestCase):
     def test_page_is_linked_from_home_and_legacy_project_and_sitemap(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
-            self.assertEqual(build(site), 60)
+            self.assertEqual(build(site), 61)
             pages = list(site.rglob("index.html"))
             self.assertEqual(len(pages), EXPECTED_SITE_PAGES)
             page = site / "projects/declarative/index.html"

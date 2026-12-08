@@ -44,7 +44,7 @@ class Alpha20WebsiteTests(unittest.TestCase):
     def test_generated_routes_sitemap_and_numbered_course_isolation(self):
         with tempfile.TemporaryDirectory() as temp:
             site = Path(temp)
-            self.assertEqual(build(site), 60)
+            self.assertEqual(build(site), 61)
             routes = [workshop.INDEX, *(workshop.lesson_path(name) for name in workshop.PROGRAMS)]
             self.assertEqual(len(set(routes)), 6)
             sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
@@ -59,7 +59,7 @@ class Alpha20WebsiteTests(unittest.TestCase):
             for name in workshop.PROGRAMS:
                 self.assertIn(f'href="{name.replace("_", "-")}/index.html"', index)
             numbered = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(numbered), 60)
+            self.assertEqual(len(numbered), 61)
             self.assertNotIn("alpha20-exact-values", json.dumps(numbered))
 
 

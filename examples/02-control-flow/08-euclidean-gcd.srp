@@ -1,0 +1,21 @@
+// Euclid's algorithm counts an unknown number of loop iterations.
+pure funcra gcd_nonnegative(a: integer, b: integer) -> integer
+    needs a >= 0 and b >= 0;
+{
+    var left = a;
+    var right = b;
+    while right != 0 {
+        // Save the remainder before changing either operand.
+        bind remainder = left % right;
+        left = right;
+        right = remainder;
+    }
+    return left;
+}
+
+print(gcd_nonnegative(48, 18)); // several steps
+print(gcd_nonnegative(18, 48)); // first remainder equals the smaller operand
+print(gcd_nonnegative(35, 64)); // coprime
+print(gcd_nonnegative(52, 0));  // guard skips the loop
+print(gcd_nonnegative(0, 52));  // one step swaps the nonzero value into left
+print(gcd_nonnegative(0, 0));   // convention used by this lesson

@@ -53,7 +53,7 @@ def render_index(page_shell, rel):
 <span>/</span><span aria-current="page">Exact values workshop</span></nav>
 <header class="page-heading"><p class="eyebrow">PUBLISHED SCARP v{VERSION}</p>
 <h1>Exact decimals and tuple snapshots</h1>
-<p class="lead">Five runnable programs with exact expected outputs, independent of the 60 numbered lessons.</p>
+<p class="lead">Five runnable programs with exact expected outputs, independent of the numbered lessons.</p>
 <p>Immutable compiler source: <code>{PIN}</code> · <a href="{RELEASE}">Published prerelease</a></p>
 <div class="guide-links"><a href="{REPO}/blob/main/tutorials/alpha20-exact-values/README.md">English guide</a>
 <a lang="hi" href="{REPO}/blob/main/docs/hi/alpha20-exact-values.md">हिन्दी गाइड</a></div></header>

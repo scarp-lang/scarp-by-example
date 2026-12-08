@@ -6,6 +6,7 @@ release-pinned Scarp compiler on Linux, macOS and Windows.
 
 from __future__ import annotations
 
+import math
 import unittest
 
 from verify_examples import EXAMPLES, discover_examples, read_expected_stdout
@@ -47,6 +48,17 @@ class WhileFoundationsTests(unittest.TestCase):
             ("var factor = 1;", "var product = 1;", "while factor <= 5 {",
              "product *= factor;", "factor += 1;"),
             (f"{result}\n6\n").encode("utf-8"),
+        )
+
+
+    def test_euclidean_gcd_protects_zero_divisor_and_saves_old_state(self):
+        pairs = [(48, 18), (18, 48), (35, 64), (52, 0), (0, 52), (0, 0)]
+        self.check_lesson(
+            "08-euclidean-gcd.srp",
+            ("needs a >= 0 and b >= 0;", "while right != 0 {",
+             "bind remainder = left % right;", "left = right;", "right = remainder;",
+             *(f"print(gcd_nonnegative({a}, {b}));" for a, b in pairs)),
+            "".join(f"{math.gcd(a, b)}\n" for a, b in pairs).encode("utf-8"),
         )
 
 

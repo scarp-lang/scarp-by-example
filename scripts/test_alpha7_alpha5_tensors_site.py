@@ -78,7 +78,7 @@ class Alpha5WebsiteTests(unittest.TestCase):
     def test_real_generated_pages_links_sitemap_and_course_isolation(self):
         with tempfile.TemporaryDirectory(prefix="scarp-alpha5-site-") as temp:
             site = Path(temp)
-            self.assertEqual(build(site), 60)
+            self.assertEqual(build(site), 61)
             routes = [alpha5.INDEX]
             routes.extend(alpha5.lesson_path(name) for name in alpha5.PROGRAMS)
             routes.append(alpha5.NATIVE_PATH)
@@ -102,7 +102,7 @@ class Alpha5WebsiteTests(unittest.TestCase):
                 self.assertIn(f'href="{name.replace("_", "-")}/index.html"', hub)
             self.assertIn('href="native-executable/index.html"', hub)
             indexed = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(indexed), 60)
+            self.assertEqual(len(indexed), 61)
             self.assertNotIn("alpha7-alpha5-tensors", json.dumps(indexed))
 
 
