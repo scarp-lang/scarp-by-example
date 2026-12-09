@@ -2,7 +2,7 @@
 
 Start with the basics before tackling functions and modules.
 
-All examples are copied from the [Scarp compiler example suite](https://github.com/scarp-lang/scarp/tree/main/examples), whose `scripts/check.sh` exercises these programs. See [upstream attribution](../../THIRD_PARTY_NOTICES.md).
+The numbered examples are copied from the [Scarp compiler example suite](https://github.com/scarp-lang/scarp/tree/main/examples), whose `scripts/check.sh` exercises these programs. See [upstream attribution](../../THIRD_PARTY_NOTICES.md).
 
 | Lesson | Learn | Expected result |
 | --- | --- | --- |
@@ -45,6 +45,8 @@ All examples are copied from the [Scarp compiler example suite](https://github.c
 - **16:** `text_concat` joins strings, `text_slice(text, 7, 1)` selects the globe emoji as **one Unicode scalar value**, and `text_repeat` makes three copies. `text_len("Hello, 🌍")` counts 8 Unicode scalars, but `text_bytes` reports 11 UTF-8 bytes because the globe uses four bytes. This does not promise grapheme-cluster-aware slicing or Unicode normalization.
 
 **17 · Interactive boolean input (published alpha.17):** This sample is an exact upstream compiler example; its original comment uses the upstream path. In this course run `scarp verify examples/01-basics/17-boolean-input.srp` and then `scarp exec --interactive --input-file examples/01-basics/17-boolean-input.stdin examples/01-basics/17-boolean-input.srp`. The input contains the *lowercase* lines `true` and `false`. Both prompts are printed before buffered program results; the exact line breaks in `.stdout` are authoritative. Invalid input is a compiler error, not silently treated as `false`. A static website cannot prompt for input or execute Scarp.
+
+**Try signed shifts:** Both right shifts turn `8` into `4`. For `-8`, `>>` preserves the sign bit and gives `-4`; `>>>` fills from the left with zeros and gives `9223372036854775804`. On this signed 64-bit `integer`, `value >>> 63` extracts just the top bit. The result is still an `integer`; `>>>` does not change the type. Run the [optional exercise](../../tutorials/signed-shifts/signed-shifts.srp) with `scarp exec tutorials/signed-shifts/signed-shifts.srp` and compare the [exact output](../../tutorials/signed-shifts/signed-shifts.stdout).
 
 **Practice:** predict the stdout before opening a fixture, then run `scarp verify` and `scarp exec` on the lesson (the interactive example needs `--interactive --input-file`).
 

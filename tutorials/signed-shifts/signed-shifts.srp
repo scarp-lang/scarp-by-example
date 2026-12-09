@@ -1,0 +1,12 @@
+// A sign-preserving shift and a zero-fill shift differ for negative integers.
+bind positive = 8;
+println(positive >> 1);
+println(positive >>> 1);
+
+bind negative = -8;
+println(negative >> 1);
+println(negative >>> 1);
+
+// Extract the top bit as 0 or 1, without propagating the sign bit.
+println(positive >>> 63);
+println(negative >>> 63);
