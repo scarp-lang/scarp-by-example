@@ -94,6 +94,14 @@ jobs:
         if: runner.os == 'Windows'
         run: python scripts/verify_examples.py --compiler .compiler/target/debug/scarp.exe
 
+      - name: Verify signed shifts (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: python scripts/verify_signed_shifts.py --compiler .compiler/target/debug/scarp
+
+      - name: Verify signed shifts (Windows)
+        if: runner.os == 'Windows'
+        run: python scripts/verify_signed_shifts.py --compiler .compiler/target/debug/scarp.exe
+
       - name: Verify guided labs (Linux and macOS)
         if: runner.os != 'Windows'
         run: python scripts/verify_guided_labs.py --compiler .compiler/target/debug/scarp
