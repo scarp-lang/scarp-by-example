@@ -59,6 +59,28 @@ def require(
         raise CliSmokeError(f"{label}: expected a diagnostic on stderr")
 
 
+# These immutable published candidates report the restricted native executable
+# emitter as a compiler capability. This does not mean the host can run it.
+NATIVE_EXECUTABLE_VERSIONS = frozenset({"0.0.8-alpha.1", "0.0.8-alpha.2"})
+
+
+def scaffold_profile(version: str) -> str:
+    """Identify the reviewed byte-identical lowercase v2 scaffold contract."""
+    return "0.0.6-alpha.20" if version in NATIVE_EXECUTABLE_VERSIONS else version
+
+
+def validate_capabilities(capabilities: object, version: str) -> None:
+    """Keep strict Boolean checks anchored to the selected published version."""
+    native_expected = version in NATIVE_EXECUTABLE_VERSIONS
+    if (not isinstance(capabilities, dict)
+            or capabilities.get("schema_version") != 1
+            or capabilities.get("static_verify") is not True
+            or capabilities.get("native_executable") is not native_expected):
+        raise CliSmokeError("diagnose --json: misleading or unsupported capabilities")
+    if capabilities.get("version") != version or capabilities.get("project_workflow") is not True:
+        raise CliSmokeError("diagnose --json: expected pinned published compiler capabilities")
+
+
 def smoke_test(compiler: Path, timeout: int = 15, *, expected_version: str | None = None) -> None:
     """Prove published source-pinned commands, static checks and project workflows."""
     version = invoke(compiler, "version", timeout=timeout)
@@ -81,15 +103,11 @@ def smoke_test(compiler: Path, timeout: int = 15, *, expected_version: str | Non
         capabilities = json.loads(diagnostic.stdout)
     except (UnicodeDecodeError, ValueError) as error:
         raise CliSmokeError("diagnose --json: invalid JSON") from error
-    if (capabilities.get("schema_version") != 1
-            or capabilities.get("static_verify") is not True
-            or capabilities.get("native_executable") is not False):
-        raise CliSmokeError("diagnose --json: misleading or unsupported capabilities")
     target = json.loads((ROOT / "docs/compiler-target.json").read_text(encoding="utf-8"))
-    if capabilities.get("version") != (expected_version or target["version"]) or capabilities.get("project_workflow") is not True:
-        raise CliSmokeError("diagnose --json: expected pinned published compiler capabilities")
-    expected_version = f"scarp {capabilities['version']}\n".encode("utf-8")
-    if version.stdout != expected_version:
+    selected_version = expected_version or target["version"]
+    validate_capabilities(capabilities, selected_version)
+    expected_stdout = f"scarp {selected_version}\n".encode("utf-8")
+    if version.stdout != expected_stdout:
         raise CliSmokeError("version and diagnose disagree")
 
     for relative in (
@@ -161,6 +179,9 @@ def scaffold_contract(version: str) -> tuple[str, bytes, bytes]:
 
 def project_smoke(compiler: Path, timeout: int, *, version: str) -> None:
     """Test real project scaffolding, static verify, launch and rejection paths."""
+    # Select the reviewed scaffold contract without altering the reported
+    # compiler-version check, which was performed before project testing.
+    version = scaffold_profile(version)
     expected = read_expected_stdout(ROOT / "examples/01-basics/01-hello.stdout")
     checked_in = ROOT / "tutorials" / "first-project"
     if (checked_in / "expected.stdout").read_bytes() != expected:
