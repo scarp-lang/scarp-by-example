@@ -1,0 +1,9 @@
+// The direct sum overflows, but the midpoint of finite endpoints does not.
+bind near_max = [1.7976931348623157e308, 1.7976931348623155e308];
+print(median(near_max) == 1.7976931348623155e308);
+print(quantile(near_max, 0.5) == 1.7976931348623155e308);
+print(median([-1.7976931348623157e308, 1.7976931348623157e308]) == 0.0);
+
+// Quantiles at ranks zero and one pick the actual endpoints.
+print(quantile(near_max, 0.0) == 1.7976931348623155e308);
+print(quantile(near_max, 1.0) == 1.7976931348623157e308);

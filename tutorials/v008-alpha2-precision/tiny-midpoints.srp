@@ -1,0 +1,14 @@
+// Use two adjacent subnormal values: units 1 and 2.
+// Their exact midpoint is 1.5 units, which rounds to even unit 2.
+bind tiny = [5e-324, 1e-323];
+print(median(tiny));
+print(quantile(tiny, 0.5));
+
+// This is also a half-rank, even though the quantile is not 0.5.
+bind three = [1.5e-323, 5e-324, 1e-323];
+print(quantile(three, 0.25));
+print(quantile(three, 0.75));
+print(three);
+
+// Negative halfway values follow the same nearest-even rule.
+print(median([-5e-324, -1e-323]));
