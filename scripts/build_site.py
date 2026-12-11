@@ -21,6 +21,7 @@ from verify_alpha14_patterns import validate_manifest as validate_alpha14_manife
 from verify_alpha14_diagnostics import load_cases as load_alpha14_diagnostics
 import alpha20_workshop_page as alpha20_page
 import alpha7_alpha5_tensors_page as alpha5_tensors_page
+import v008_alpha2_precision_page as alpha2_precision_page
 from alpha6_input_page import render_page as render_alpha6_input_page
 from project_migration_page import render_page as render_project_migration_page
 
@@ -29,7 +30,7 @@ REPOSITORY = "https://github.com/scarp-lang/scarp-by-example"
 COMPILER = "https://github.com/scarp-lang/scarp"
 PUBLIC_SITE = "https://scarp-lang.github.io/scarp-by-example/"
 # Exact, independent route-count contract. Increase only with explicit new pages.
-EXPECTED_SITE_PAGES = 98
+EXPECTED_SITE_PAGES = 99
 
 
 @dataclass(frozen=True)
@@ -332,6 +333,7 @@ scarp run hello-world</code></pre></div>
 <div class="compat-links"><a href="{REPOSITORY}/blob/main/docs/cli-quickstart.md">CLI quickstart ↗</a>
 <a lang="hi" href="{REPOSITORY}/blob/main/docs/hi/README.md">हिन्दी में सीखें ↗</a>
 <a href="{REPOSITORY}/blob/main/docs/compatibility.md">Compatibility policy ↗</a>
+<a href="{alpha2_precision_page.INDEX}">New: median and quantile precision (v0.0.8-alpha.2) ↗</a>
 <a href="workshops/input-and-tuples/index.html">Learn input and tuples ↗</a>
 <a href="workshops/modern-collections/index.html">Explore modern Scarp examples ↗</a>
 <a href="workshops/structured-patterns/index.html">Alpha.14 structured patterns ↗</a>
@@ -1859,6 +1861,8 @@ def build(destination: Path) -> int:
     )
     workshop_routes.append((alpha5_tensors_page.NATIVE_PATH,
                             alpha5_tensors_page.render_native(page_shell, rel, highlight_scarp)))
+    workshop_routes.append((alpha2_precision_page.INDEX,
+                            alpha2_precision_page.render_page(page_shell, rel, highlight_scarp)))
     for route, markup in workshop_routes:
         path = destination / route
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,6 +14,10 @@ Scarp is a development-stage programming language. This learning repository sele
 
 **Integration status:** The annotated `v0.0.6-alpha.20` tag points to the exact compiler source commit above. This PR proposes that published source as the active target while preserving all **60 numbered lessons**, including their original alpha.18/19 source provenance. Existing fixtures remain intact. Historical alpha.13, alpha.14 and alpha.15 checks continue to use their independent release source commits. Linux/Windows/macOS and Pages validations plus maintainer review are required before merging; PR creation does not deploy the website.
 
+## Current prerelease, independent precision workshop
+
+The [published v0.0.8-alpha.2 precision workshop](../tutorials/v008-alpha2-precision/README.md) targets exact source `65dd873ef80347ca31b29b2e0e7b3d798337a568`. It verifies median and quantile midpoint behavior and runtime domain diagnostics separately. The [independent workflow](../.github/workflows/v008-alpha2-precision.yml) also checks numbered lesson outputs and guided labs on that compiler without changing their release pin. This does not replace the numbered course's Linux, Windows, macOS or Pages gates. In particular, the legacy full CLI smoke's native-executable assertion describes its compiler target; the newer restricted native backend needs separate qualification before repinning the course.
+
 ## Source-language support and limits
 
 - Scarp's original numbered course covers bindings, output, control flow, typed functions, numerical operations, imports, project commands, static inspection and AI-oriented numerical primitives.

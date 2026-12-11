@@ -1,0 +1,44 @@
+name: Scarp v0.0.8-alpha.2 precision workshop
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  precision:
+    name: Scarp v0.0.8-alpha.2 precision / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            executable_suffix: ""
+          - os: windows-latest
+            executable_suffix: ".exe"
+          - os: macos-15
+            executable_suffix: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scarp-lang/scarp
+          ref: 65dd873ef80347ca31b29b2e0e7b3d798337a568
+          path: .compiler-v008-alpha2-precision
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - run: python -m unittest discover -s scripts -p test_v008_alpha2_precision.py
+      - run: cargo build --locked --offline --manifest-path .compiler-v008-alpha2-precision/Cargo.toml
+      - name: Verify the independent precision workshop
+        run: python scripts/verify_v008_alpha2_precision.py --compiler .compiler-v008-alpha2-precision/target/debug/scarp${{ matrix.executable_suffix }} --compiler-source .compiler-v008-alpha2-precision
+      - name: Check current-release compatibility without repinning the numbered course
+        run: |
+          python scripts/verify_examples.py --compiler .compiler-v008-alpha2-precision/target/debug/scarp${{ matrix.executable_suffix }}
+          python scripts/verify_guided_labs.py --compiler .compiler-v008-alpha2-precision/target/debug/scarp${{ matrix.executable_suffix }}
