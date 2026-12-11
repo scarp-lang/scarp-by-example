@@ -1,0 +1,7 @@
+// Readings can be positive or negative. The grid does not need equal spacing.
+bind time = [0.0, 1.0, 3.0, 7.0];
+bind reading = [-2.0, 2.0, 4.0, -6.0];
+
+print(sample_slopes(time, reading));
+print(sample_cumulative_area(time, reading));
+print(sample_area(time, reading));

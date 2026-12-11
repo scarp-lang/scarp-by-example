@@ -84,6 +84,8 @@
     workspace.hidden = true;
     start.hidden = false;
     showOutput(true);
+    // Reset hides the active control; return focus to the revealed trigger.
+    start.focus();
   });
 
   // Expose controls only after every required element has been initialized.

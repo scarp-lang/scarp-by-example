@@ -1,0 +1,3 @@
+// Static verification is not a substitute for the runtime grid check.
+bind time = [0.0, 1.0, 1.0];
+print(sample_area(time, [0.0, 3.0, 4.0]));

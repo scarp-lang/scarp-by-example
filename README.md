@@ -129,6 +129,10 @@ The lessons and runnable examples are free to use. To help maintain the Scarp ec
 
 [Online workshop](https://scarp-lang.github.io/scarp-by-example/workshops/alpha20-exact-values/) · [English](tutorials/alpha20-exact-values/README.md) · [हिन्दी](docs/hi/alpha20-exact-values.md). Five programs demonstrate exact decimal literals, rounding, persistent tuple member replacement and lexicographic numeric tuple comparison. The workshop retains its own immutable compiler pin and three-platform verification even when the active numbered course uses the same release.
 
+## Text boundaries on v0.0.8-alpha.2
+
+[English practice](tutorials/text-boundaries/README.md) · [हिन्दी अभ्यास](docs/hi/text-boundaries.md). Predict and verify how quoted text, raw fences and nested comments differ, using exact UTF-8 output and two deliberately unclosed examples. This local workshop is pinned separately and does not change the numbered course or generated website.
+
 ## Historical input and exact-number workshops
 
 - [Published alpha.10 foundations](tutorials/alpha10-foundations/README.md): six source-backed programs covering fixed arrays, BigInt, line input, Unicode prompts and a typed calculator.

@@ -1,0 +1,7 @@
+/* Scratch notes. These lines do not declare or run anything:
+   bind total = 1000;
+   /* Inner note: print("not printed"); */
+   This outer note continues until its own closer. */
+bind/* separates the tokens */total = 84;
+print(total/**//2); // The final slash is still division.
+print("/* this is text */");

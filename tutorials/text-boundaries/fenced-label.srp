@@ -1,0 +1,11 @@
+bind quoted = "Label: \"Scarp\"";
+bind compact = r"C:\Scarp\notes";
+bind panel = r##"भारत 🌍
+Label: "Scarp"#
+Path: C:\Scarp\notes
+// literal text
+/* literal text */"##;
+print(quoted);
+print(compact);
+print(panel);
+print(text_len(panel), text_bytes(panel));
