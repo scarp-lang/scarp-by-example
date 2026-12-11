@@ -113,12 +113,17 @@ test("reveal and hide operate only on visible fixture, with accurate ARIA state"
   assert.equal(ui.toggle.attributes["aria-expanded"], "false");
 });
 
-test("reset restores original output and clears prediction without persistence", () => {
+test("reset restores output, clears prediction, and focuses the newly visible Start", () => {
   const ui = boot();
   ui.start.listeners.click();
   ui.prediction.value = "private draft";
   ui.check.listeners.click();
+  ui.start.focus = () => {
+    assert.equal(ui.start.hidden, false, "focus must not target a hidden control");
+    ui.start.focused = true;
+  };
   ui.reset.listeners.click();
+  assert.equal(ui.start.focused, true);
   assert.equal(ui.verified.hidden, false);
   assert.equal(ui.start.hidden, false);
   assert.equal(ui.workspace.hidden, true);
