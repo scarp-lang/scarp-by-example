@@ -48,7 +48,7 @@ scarp launch hello-world
 
 `create` scaffolds `scarp.project` and `src/main.srp` in a **new** directory. It never overwrites or adopts an existing destination. `verify DIRECTORY` statically validates the declared entrypoint and imports without executing ordinary runtime code. `launch DIRECTORY` executes that entrypoint in the interpreter; it is not native compilation.
 
-The versioned, three-line manifest is:
+This is the historical alpha.4 scaffold's v1 manifest. Do **not** copy it over a generated v2 manifest from alpha.20 or later: inspect `hello-world/scarp.project` or follow the modern tutorial for v2.
 
 ```text
 scarp-project: 1
