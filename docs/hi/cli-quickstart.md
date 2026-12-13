@@ -95,7 +95,7 @@ scarp inspect references --json tutorials/module-inspection
 
 ## 5. verify और पुराने check में अंतर
 
-**`scarp verify` और `scarp check` एक जैसे नहीं हैं।** पुराने `check` में कुछ runtime expressions वास्तव में evaluate होते हैं, लेकिन उनका आउटपुट छिपा रहता है। पुराने `run` और नए `exec` का उद्देश्य प्रोग्राम चलाना है।
+**`scarp verify` और `scarp check` एक जैसे नहीं हैं।** पुराने `check` में कुछ runtime expressions वास्तव में evaluate होते हैं, लेकिन उनका आउटपुट छिपा रहता है। प्रोग्राम चलाने के लिए `scarp exec` का उपयोग करें।
 
 अंतर समझने के लिए नंबर वाले पाठों के बाहर एक अस्थायी `.srp` फ़ाइल में यह लिख सकते हैं:
 
@@ -105,13 +105,32 @@ print(1 / 0);
 
 `scarp verify FILE.srp` इसे static स्तर पर सही मानेगा। `scarp check FILE.srp` गणना चलने पर शून्य से भाग देने की त्रुटि देगा। `scarp exec FILE.srp` भी त्रुटि देगा। रिपॉज़िटरी की [स्वचालित CLI जाँच](../../scripts/verify_cli.py) अस्थायी फ़ाइल बनाकर इसी अंतर को जाँचती है।
 
+## मौजूदा compiler पर फ़ाइल से input (v0.0.8-alpha.3 पर सत्यापित)
+
+यह छोटा उदाहरण ऊपर बताए नए compiler के लिए है, पुराने course pin
+v0.0.6-alpha.3 के लिए नहीं। एक ही फ़ोल्डर में दो फ़ाइलें बनाएँ:
+
+- `prompt.srp`: `print(read_line());`
+- `input file.txt`: UTF-8 में `Scarp learner` लिखें और अंत में नई पंक्ति जोड़ें।
+
+उसी फ़ोल्डर से चलाएँ:
+
+```sh
+scarp exec --max-input-reads 1 --input-file "input file.txt" prompt.srp
+```
+
+प्रोग्राम `Scarp learner` एक बार दिखाता है। फ़ाइल देने पर input terminal
+या piped stdin से नहीं लिया जाता। Options को source path से पहले रखें और
+खाली जगह वाले नाम को quotes में लिखें। सीमा `0` रखने पर पहली read
+`E0058` के साथ विफल होती है; इससे सीमा हटती नहीं है।
+
 ## जल्दी याद रखने के लिए
 
 - `scarp version` — संस्करण; `scarp guide` — कमांड की मदद; `scarp diagnose` — सिस्टम की क्षमताएँ।
 - `scarp verify FILE` — चलाए बिना static जाँच।
 - `scarp exec FILE` — स्रोत चलाकर असली आउटपुट प्राप्त करें।
 - `scarp inspect tokens/ast/modules/symbols/references FILE` — कम्पाइलर की अंदरूनी जानकारी देखें।
-- `scarp run` और `scarp check` — पुराने compatibility कमांड; `check` runtime evaluation कर सकता है।
+- `scarp check FILE` — compatibility कमांड; यह runtime evaluation कर सकता है, लेकिन प्रोग्राम का आउटपुट नहीं दिखाता।
 
 सफलता का exit code सामान्यतः `0`, स्रोत/प्रोग्राम त्रुटि `1` और कमांड के गलत प्रयोग का `2` है। यह संस्करण `create`, project `verify` और interpreter-backed `launch` उपलब्ध कराता है, लेकिन `compile`, native executable या package publishing उपलब्ध नहीं कराता।
 

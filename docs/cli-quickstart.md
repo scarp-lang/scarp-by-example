@@ -94,7 +94,7 @@ The inspect commands do not execute the lesson's runtime statements. Successful 
 
 ## 5. Why `verify` and `check` are different
 
-The older `run` command still behaves like `exec` for this compiler. But **`check` is not a synonym for `verify`**: `check` executes selected runtime paths while suppressing their output.
+Use `scarp exec` to execute a source file. **`check` is not a synonym for `verify`**: `check` executes selected runtime paths while suppressing their output.
 
 For an optional local experiment, save this temporary program outside the numbered lesson catalog:
 
@@ -103,6 +103,25 @@ print(1 / 0);
 ```
 
 `scarp verify FILE.srp` succeeds because the program is syntactically and statically valid; `scarp check FILE.srp` fails when it evaluates division by zero. `scarp exec FILE.srp` also fails. This example tests the command distinction, not a recommended way to write programs. The [CLI regression test](../scripts/verify_cli.py) creates and removes its own temporary file to check this behavior without adding an unsupported lesson.
+
+## Repeatable input with the current compiler (verified on v0.0.8-alpha.3)
+
+This smoke example uses the newer compiler named above, not the historical
+v0.0.6-alpha.3 course pin. Put these two files in the same directory:
+
+- `prompt.srp`: `print(read_line());`
+- `input file.txt`: the line `Scarp learner` followed by a newline (UTF-8).
+
+From that directory, run:
+
+```sh
+scarp exec --max-input-reads 1 --input-file "input file.txt" prompt.srp
+```
+
+The program prints `Scarp learner` once. The explicit file supplies input
+instead of terminal or piped stdin. Keep options before the source path, and
+quote any filename with spaces. A limit of `0` makes the first read fail
+with `E0058`; it does not disable the limit.
 
 ## Command reference
 
@@ -115,7 +134,7 @@ print(1 / 0);
 | `scarp inspect tokens FILE` | Inspect lexer output |
 | `scarp inspect ast FILE` | Inspect parser's development tree |
 | `scarp inspect modules [--json] FILE or DIRECTORY` | Inspect the statically checked module graph, including explicit project directories in published alpha.5 |
-| `scarp run FILE` / `scarp check FILE` | Older compatibility commands; check evaluates code |
+| `scarp check FILE` | Compatibility command that evaluates code without showing program output |
 
 Success typically returns exit code `0`; source or execution failures return `1`, invalid CLI usage returns `2`. Runtime diagnostics may be printed to stderr, while `exec` program output goes to stdout. When debugging a file, `scarp guide exec` or `scarp guide verify` shows focused help.
 
