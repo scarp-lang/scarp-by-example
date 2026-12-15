@@ -129,6 +129,10 @@ The lessons and runnable examples are free to use. To help maintain the Scarp ec
 
 [Online workshop](https://scarp-lang.github.io/scarp-by-example/workshops/alpha20-exact-values/) · [English](tutorials/alpha20-exact-values/README.md) · [हिन्दी](docs/hi/alpha20-exact-values.md). Five programs demonstrate exact decimal literals, rounding, persistent tuple member replacement and lexicographic numeric tuple comparison. The workshop retains its own immutable compiler pin and three-platform verification even when the active numbered course uses the same release.
 
+## Static type introspection (published v0.0.8-alpha.4)
+
+[Try the English/Hindi workshop](tutorials/static-type-workshop/README.md) to inspect aggregate types and generic specializations with `type_of`. The lesson compares a statically inspected call with an executed call, and verifies that unknown names and invalid operand types still fail. This optional workshop does not change the numbered course pin.
+
 ## Historical input and exact-number workshops
 
 - [Published alpha.10 foundations](tutorials/alpha10-foundations/README.md): six source-backed programs covering fixed arrays, BigInt, line input, Unicode prompts and a typed calculator.

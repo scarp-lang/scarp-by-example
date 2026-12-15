@@ -1,0 +1,14 @@
+import "describe.srp" as types;
+
+funcra capture() -> integer {
+    print("capture ran");
+    return 42;
+}
+
+bind readings = [array: (17, "indoor"), (22, "outdoor")];
+print(type_of(readings));
+print(types.describe(readings[0]));
+print(types.describe(true));
+print(type_of(capture()));
+print(capture());
+print(type_of(5 / 0));

@@ -1,0 +1,7 @@
+array<tuple<integer, string>, 2>
+tuple<integer, string>
+boolean
+integer
+capture ran
+42
+integer
