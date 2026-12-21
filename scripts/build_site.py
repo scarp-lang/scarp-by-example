@@ -28,6 +28,7 @@ ASSETS = ROOT / "site"
 REPOSITORY = "https://github.com/scarp-lang/scarp-by-example"
 COMPILER = "https://github.com/scarp-lang/scarp"
 PUBLIC_SITE = "https://scarp-lang.github.io/scarp-by-example/"
+DOCS_SITE = "https://scarp-lang.github.io/scarp-docs/"
 # Exact, independent route-count contract. Increase only with explicit new pages.
 EXPECTED_SITE_PAGES = 98
 
@@ -168,6 +169,14 @@ def read_course() -> tuple[list[Lesson], dict[str, list[Lesson]], dict]:
 
 def page_shell(page: str, title: str, description: str, main: str, layout: str = "") -> str:
     home = escape(rel(page, "index.html"))
+    canonical = PUBLIC_SITE + page.removesuffix("index.html")
+    page_title = title + " · Scarp by Example"
+    homepage = page == "index.html"
+    website = (('<script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "WebSite",
+        "name": "Scarp by Example", "description": description,
+        "url": canonical, "inLanguage": "en",
+    }).replace("<", "\\u003c") + "</script>") if homepage else "")
     style = escape(rel(page, "styles.css"))
     script = escape(rel(page, "search.js"))
     search_core = escape(rel(page, "search-core.js"))
@@ -192,9 +201,18 @@ def page_shell(page: str, title: str, description: str, main: str, layout: str =
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1120">
 <meta name="description" content="{escape(description)}">
-<title>{escape(title)} · Scarp by Example</title>
+<title>{escape(page_title)}</title>
+<meta property="og:title" content="{escape(page_title)}">
+<meta property="og:description" content="{escape(description)}">
+<meta property="og:url" content="{escape(canonical)}">
+<meta property="og:type" content="{'website' if homepage else 'article'}">
+<meta property="og:site_name" content="Scarp by Example">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{escape(page_title)}">
+<meta name="twitter:description" content="{escape(description)}">
+{website}
 <link rel="stylesheet" href="{style}">
-<link rel="canonical" href="{escape(PUBLIC_SITE + page.removesuffix("index.html"))}">
+<link rel="canonical" href="{escape(canonical)}">
 <script src="{search_core}" defer></script>
 <script src="{script}" defer></script>
 <script src="{escape(rel(page, "progress.js"))}" defer></script>
@@ -218,7 +236,7 @@ def page_shell(page: str, title: str, description: str, main: str, layout: str =
 </div></header>
 {main}
 <footer class="site-footer"><div class="container-wide footer-inner">
-<span>Scarp by Example · Learning from compiler-tested code</span>
+<span>Scarp by Example · <a href="{DOCS_SITE}">Official Scarp documentation</a></span>
 <span><a href="{REPOSITORY}/blob/main/LICENSE">MIT editorial</a> ·
 <a href="{REPOSITORY}/blob/main/THIRD_PARTY_NOTICES.md">Apache-2.0 upstream sources</a></span>
 </div></footer>
@@ -1897,6 +1915,25 @@ def build(destination: Path) -> int:
     )
     sitemap += "</urlset>\n"
     (destination / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    # GitHub Pages serves this file for unknown project paths. Use scoped
+    # absolute links because a missing URL can be several levels deep.
+    # Its content is not a canonical course route, so omit it from sitemap.
+    (destination / "404.html").write_text(
+        """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Page not found · Scarp by Example</title>
+<link rel="stylesheet" href="/scarp-by-example/styles.css"></head>
+<body><main class="container-wide" id="main-content">
+<h1>Page not found</h1>
+<p>This Scarp lesson or workshop may have moved.</p>
+<p lang="hi">यह पाठ नहीं मिला। नीचे दिए गए लिंक से फिर शुरू करें।</p>
+<p><a href="/scarp-by-example/">Return to the course catalog</a> ·
+<a href="https://scarp-lang.github.io/scarp-docs/">Official Scarp documentation</a></p>
+</main></body></html>
+""", encoding="utf-8", newline="\n"
+    )
+
     for asset in ("styles.css", "search-core.js", "search.js", "progress.js", "checkpoint.js",
                   "output-practice.js", "reference-explorer.js"):
         shutil.copyfile(ASSETS / asset, destination / asset)
