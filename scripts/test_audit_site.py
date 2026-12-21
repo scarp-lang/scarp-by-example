@@ -13,10 +13,22 @@ from build_site import build
 from verify_examples import EXAMPLES, discover_examples
 
 
+def head(url: str, title: str, description: str) -> str:
+    return (
+        f'<link rel="canonical" href="{url}"><title>{title}</title>'
+        f'<meta name="description" content="{description}">'
+        f'<meta property="og:title" content="{title}">'
+        f'<meta property="og:description" content="{description}">'
+        f'<meta property="og:url" content="{url}">'
+        f'<meta name="twitter:title" content="{title}">'
+        f'<meta name="twitter:description" content="{description}">'
+    )
+
+
 def make_site(root: Path) -> None:
     (root / "topic").mkdir(parents=True)
     (root / "index.html").write_text(
-        '<link rel="canonical" href="' + PUBLIC_SITE + '">'
+        head(PUBLIC_SITE, 'Home', 'Course entry point.') +
         '<script src="app.js"></script>'
         '<a href="topic/#%E0%A4%B9">Topic</a>'
         '<a href="https://example.org/resource">External</a>'
@@ -24,7 +36,7 @@ def make_site(root: Path) -> None:
         '<div id="home">Home</div>', encoding="utf-8"
     )
     (root / "topic/index.html").write_text(
-        '<link rel="canonical" href="' + PUBLIC_SITE + 'topic/">'
+        head(PUBLIC_SITE + 'topic/', 'Topic', 'Selected lesson.') +
         '<a href="../index.html#home">Home</a>'
         '<a href="' + PUBLIC_SITE + '#home">Absolute site link</a>'
         '<section id="ह">Hindi anchor</section>', encoding="utf-8"
@@ -101,6 +113,35 @@ class SiteIntegrityTests(unittest.TestCase):
         ), encoding="utf-8")
         self.assertTrue(any("duplicate locations" in e for e in audit_site(root).errors))
 
+    def test_handles_nonindexable_fallback_without_canonical_or_sitemap_entry(self):
+        root = self.setup_site()
+        fallback = root / "404.html"
+        markup = '<title>Not found</title><a href="/scarp-by-example/">Home</a>'
+        fallback.write_text(markup + '<meta name="robots" content="noindex, follow">', encoding="utf-8")
+        self.assertTrue(audit_site(root).valid)
+        fallback.write_text(markup, encoding="utf-8")
+        self.assertTrue(any("fallback must be noindex" in e for e in audit_site(root).errors))
+
+    def test_rejects_duplicate_titles_noindex_and_social_drift(self):
+        root = self.setup_site()
+        page = root / "topic/index.html"
+        markup = page.read_text(encoding="utf-8").replace("<title>Topic</title>", "<title>home</title>")
+        page.write_text(markup + '<meta name="googlebot" content="none">', encoding="utf-8")
+        errors = audit_site(root).errors
+        self.assertTrue(any("duplicate title" in e for e in errors))
+        self.assertTrue(any("unexpected noindex" in e for e in errors))
+        self.assertTrue(any("og:title must match" in e for e in errors))
+
+    def test_allows_only_the_exact_official_docs_anchor_outside_base(self):
+        root = self.setup_site()
+        page = root / "index.html"
+        markup = page.read_text(encoding="utf-8")
+        docs = "https://scarp-lang.github.io/scarp-docs/"
+        page.write_text(markup + f'<a href="{docs}">Docs</a>', encoding="utf-8")
+        self.assertTrue(audit_site(root).valid)
+        page.write_text(markup + f'<script src="{docs}"></script><a href="{docs}missing">Bad</a>', encoding="utf-8")
+        self.assertEqual(sum("escapes the course base path" in e for e in audit_site(root).errors), 2)
+
     def test_relative_query_and_fragment_links(self):
         root = self.setup_site()
         page = root / "topic/index.html"
@@ -131,6 +172,9 @@ class SiteIntegrityTests(unittest.TestCase):
             report = audit_site(root)
             self.assertTrue(report.valid, "\n".join(report.errors[:30]))
             self.assertEqual(report.pages, len(list(root.rglob("*.html"))))
+            self.assertIn('<script type="application/ld+json">', (root / "index.html").read_text(encoding="utf-8"))
+            self.assertTrue((root / "404.html").is_file())
+            self.assertNotIn("404.html", (root / "sitemap.xml").read_text(encoding="utf-8"))
             self.assertGreater(report.pages, count)
             self.assertGreater(report.links, report.pages)
             self.assertGreater(report.fragments, 0)

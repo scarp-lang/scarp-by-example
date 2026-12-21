@@ -9,6 +9,7 @@ Requires only Python's standard library, not a browser or Scarp compiler.
 from __future__ import annotations
 
 import argparse
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -17,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 PUBLIC_SITE = "https://scarp-lang.github.io/scarp-by-example/"
+OFFICIAL_DOCS_URL = "https://scarp-lang.github.io/scarp-docs/"
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 ALLOWED_EXTERNAL_SCHEMES = frozenset({"http", "https", "mailto", "tel"})
 
@@ -42,6 +44,9 @@ class ParsedPage(HTMLParser):
         self.duplicates: list[str] = []
         self.refs: list[tuple[str, str]] = []
         self.canonicals: list[str] = []
+        self.meta: dict[str, list[str]] = {}
+        self.titles: list[str] = []
+        self._title_parts: list[str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
@@ -51,6 +56,13 @@ class ParsedPage(HTMLParser):
                 self.duplicates.append(id_value)
             self.ids.add(id_value)
 
+        if tag == "title":
+            self._title_parts = []
+        if tag == "meta":
+            meta_key = attributes.get("name") or attributes.get("property")
+            if meta_key:
+                self.meta.setdefault(meta_key.lower(), []).append(attributes.get("content") or "")
+
         href = attributes.get("href")
         if tag == "link" and "canonical" in (attributes.get("rel") or "").split():
             self.canonicals.append(href or "")
@@ -59,6 +71,15 @@ class ParsedPage(HTMLParser):
 
         if tag in ("script", "img", "source") and attributes.get("src") is not None:
             self.refs.append((f"{tag}[src]", attributes["src"] or ""))
+
+    def handle_data(self, data: str) -> None:
+        if self._title_parts is not None:
+            self._title_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title" and self._title_parts is not None:
+            self.titles.append(" ".join("".join(self._title_parts).split()))
+            self._title_parts = None
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
@@ -98,7 +119,9 @@ def _resolve_reference(
         raw_path = url.path[len(prefix):]
         destination = root / unquote(raw_path)
     elif value.startswith("/"):
-        raise ValueError("root-absolute links must be scoped to the course URL")
+        if not url.path.startswith(base.path):
+            raise ValueError("root-absolute links must be scoped to the course URL")
+        destination = root / unquote(url.path[len(base.path):])
     else:
         destination = page.parent / unquote(url.path)
 
@@ -133,6 +156,8 @@ def audit_site(
         return report
 
     parsed: dict[Path, ParsedPage] = {}
+    published_titles: dict[str, str] = {}
+    fallback = root / "404.html"
     for page in pages:
         parser = ParsedPage()
         try:
@@ -145,16 +170,52 @@ def audit_site(
         name = page.relative_to(root).as_posix()
         for duplicate in parser.duplicates:
             report.errors.append(f"{name}: repeated or empty id={duplicate!r}")
+        noindex = any(
+            "noindex" in re.split(r"[,\s]+", content.lower()) or
+            "none" in re.split(r"[,\s]+", content.lower())
+            for key, values in parser.meta.items()
+            if key == "robots" or key.endswith("bot")
+            for content in values
+        )
+        if page == fallback:
+            if not noindex or parser.canonicals:
+                report.errors.append("404.html: fallback must be noindex without a canonical")
+            continue
         expected = expected_canonical(root, page, base_url)
         if parser.canonicals != [expected]:
             report.errors.append(
                 f"{name}: canonical URL must be {expected!r}, got {parser.canonicals!r}"
             )
+        if noindex:
+            report.errors.append(f"{name}: unexpected noindex on published course page")
+        if len(parser.titles) != 1 or not parser.titles[0]:
+            report.errors.append(f"{name}: expected exactly one nonempty title")
+        else:
+            title_key = parser.titles[0].casefold()
+            if title_key in published_titles:
+                report.errors.append(f"{name}: duplicate title from {published_titles[title_key]}")
+            else:
+                published_titles[title_key] = name
+        descriptions = parser.meta.get("description", [])
+        if len(descriptions) != 1 or not descriptions[0].strip():
+            report.errors.append(f"{name}: expected exactly one nonempty description")
+        if parser.meta.get("og:url") != [expected]:
+            report.errors.append(f"{name}: Open Graph URL must match canonical")
+        for key, values in (
+            ("og:title", parser.titles), ("twitter:title", parser.titles),
+            ("og:description", descriptions), ("twitter:description", descriptions)
+        ):
+            if parser.meta.get(key) != values:
+                report.errors.append(f"{name}: {key} must match its primary metadata")
 
     for page, source in parsed.items():
         source_name = page.relative_to(root).as_posix()
         for attribute, value in source.refs:
             report.links += 1
+            # This sibling GitHub Pages deployment has its own independent
+            # audit. Exempt only its exact public entrypoint and only anchors.
+            if attribute == "a[href]" and value == OFFICIAL_DOCS_URL:
+                continue
             try:
                 result = _resolve_reference(root, page, value, base_url)
             except ValueError as error:
@@ -194,7 +255,7 @@ def audit_site(
         duplicates = sorted(url for url, count in Counter(seen_urls).items() if count > 1)
         if duplicates:
             report.errors.append(f"sitemap.xml: duplicate locations {duplicates!r}")
-        expected_urls = {expected_canonical(root, p, base_url) for p in pages}
+        expected_urls = {expected_canonical(root, p, base_url) for p in pages if p != fallback}
         missing = sorted(expected_urls - set(seen_urls))
         extra = sorted(set(seen_urls) - expected_urls)
         if missing:
