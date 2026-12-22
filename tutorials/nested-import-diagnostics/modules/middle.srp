@@ -1,0 +1,2 @@
+import "value.srp" as value;
+pub bind answer = value.number;
