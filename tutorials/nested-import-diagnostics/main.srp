@@ -1,0 +1,2 @@
+import "modules/middle.srp" as middle;
+print(middle.answer);
