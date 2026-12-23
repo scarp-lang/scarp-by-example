@@ -23,6 +23,9 @@ or live data. Every lab keeps the application logic and its entry point separate
 | Library holds | FIFO intent, rejected transactions, and event replay | [English](library-holds/README.md) · [हिन्दी](library-holds/README.hi.md) |
 | Quality rechecks | Bounded observation loops and terminal outcomes | [English](quality-rechecks/README.md) · [हिन्दी](quality-rechecks/README.hi.md) |
 | Tournament rank | Three-stage lexicographic ranking, mirrored calls, and neutral ties | [English](tournament-rank/README.md) · [हिन्दी](tournament-rank/README.hi.md) |
+| Classroom remixes | Map reconciliation, untrusted measurements, and explicit conflicts | [English](classroom-remixes/README.md) · [हिन्दी](classroom-remixes/README.hi.md) |
+| Field notes | Nested lists and observation-weighted bounded aggregation | [English](field-notes/README.md) · [हिन्दी](field-notes/README.hi.md) |
+| Service options | Multi-objective dominance without a hidden weighted ranking | [English](service-options/README.md) · [हिन्दी](service-options/README.hi.md) |
 
 Start with **Room bookings** if you already know functions but want to learn how
 to choose a boundary test. Start with **Inventory reservations** if you want to

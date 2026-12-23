@@ -1,0 +1,10 @@
+import "domain.srp" as domain;
+
+bind sample: list<tuple<integer, integer>> = [list: (4, 9), (8, 5), (9, 9), (4, 9), (-2, 0)];
+bind (code, choices, rejected) = domain.review(sample);
+print(code, list_len(choices), rejected);
+repeat list_len(choices) as idx {
+    bind source_index = choices[idx];
+    bind (x, y) = sample[source_index];
+    print(source_index, x, y);
+}

@@ -1,0 +1,41 @@
+pub pure funcra valid(value: tuple<integer, integer>) -> boolean {
+    bind (first, second) = value;
+    return first >= 0 and first <= 100000 and second >= 0 and second <= 100000;
+}
+
+pub pure funcra dominates(winner: tuple<integer, integer>, candidate: tuple<integer, integer>) -> boolean {
+    bind (a, b) = winner;
+    bind (c, d) = candidate;
+    return a <= c and b <= d and (a < c or b < d);
+}
+
+pub pure funcra has_better(options: list<tuple<integer, integer>>, idx: integer) -> boolean {
+    bind candidate = options[idx];
+    repeat list_len(options) as other {
+        if valid(options[other]) and dominates(options[other], candidate) {
+            return true;
+        }
+    }
+    return false;
+}
+
+pub pure funcra review(options: list<tuple<integer, integer>>) -> tuple<string, list<integer>, integer> {
+    var frontier = [list: <integer>];
+    if list_len(options) > 50 {
+        return ("too many", frontier, 0);
+    }
+    var invalid = 0;
+    repeat list_len(options) as idx {
+        if valid(options[idx]) {
+            if has_better(options, idx) == false {
+                frontier = list_push(frontier, idx);
+            }
+        } else {
+            invalid += 1;
+        }
+    }
+    if list_len(frontier) == 0 {
+        return ("no valid options", frontier, invalid);
+    }
+    return ("review options", frontier, invalid);
+}
