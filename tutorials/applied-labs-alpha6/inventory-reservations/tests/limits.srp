@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.valid_state(0, 0));
+assert(domain.valid_state(7, 8) == false);
+assert(domain.valid_state(-1, 0) == false);
+assert(domain.available(7, 8) == -1);
+bind (held, admitted) = domain.reserve(10, 7, 3);
+assert(admitted);
+assert(held == 10);
+assert(domain.available(10, held) == 0);

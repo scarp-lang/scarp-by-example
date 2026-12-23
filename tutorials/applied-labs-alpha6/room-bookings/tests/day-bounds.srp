@@ -1,0 +1,7 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.valid_interval(0, 1));
+assert(domain.valid_interval(1439, 1440));
+assert(domain.valid_interval(1440, 1440) == false);
+assert(domain.valid_interval(1439, 1441) == false);
+assert(domain.valid_interval(-1, 1) == false);

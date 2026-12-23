@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (first, ok) = domain.reserve(12, 9, 4);
+assert(ok == false);
+assert(first == 9);
+bind (second, release_ok) = domain.release(12, first, 10);
+assert(release_ok == false);
+assert(second == first);
+bind (final_held, final_ok) = domain.release(12, second, 9);
+assert(final_ok);
+assert(final_held == 0);

@@ -1,0 +1,15 @@
+import "domain.srp" as domain;
+
+bind stock = 18;
+bind reserved = 6;
+print("initial available", domain.available(stock, reserved));
+
+bind (accepted, first_ok) = domain.reserve(stock, reserved, 7);
+print("reserve seven", first_ok, accepted);
+
+bind (held_after_error, second_ok) = domain.reserve(stock, accepted, 8);
+print("reserve eight", second_ok, held_after_error);
+
+bind (released, release_ok) = domain.release(stock, held_after_error, 4);
+print("release four", release_ok, released);
+print("final available", domain.available(stock, released));

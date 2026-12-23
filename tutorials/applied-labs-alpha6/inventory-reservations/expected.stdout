@@ -1,0 +1,5 @@
+initial available 12
+reserve seven true 13
+reserve eight false 13
+release four true 9
+final available 9
