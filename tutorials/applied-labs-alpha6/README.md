@@ -1,0 +1,55 @@
+# Applied labs for Scarp v0.0.8-alpha.6
+
+Learn to turn a rule into a runnable application and verify its behavior. These
+fictional exercises are separate from the numbered historical course. They use
+the published **v0.0.8-alpha.6** interpreter and have no dependencies, accounts,
+or live data. Every lab keeps the application logic and its entry point separate.
+
+## Pick a project
+
+| Project | Practice | Guide |
+| --- | --- | --- |
+| Inventory reservations | State transitions and rollback on failed requests | [English](inventory-reservations/README.md) · [हिन्दी](inventory-reservations/README.hi.md) |
+| Room bookings | Half-open intervals and contact at exact boundaries | [English](room-bookings/README.md) · [हिन्दी](room-bookings/README.hi.md) |
+| Credit allocation | Integer conservation with deterministic remainder assignment | [English](credit-allocation/README.md) · [हिन्दी](credit-allocation/README.hi.md) |
+| Dispatch window | Calendar rollover and an exclusive daily cutoff | [English](dispatch-window/README.md) · [हिन्दी](dispatch-window/README.hi.md) |
+| Reading quality | Admission ranges and explicit missing aggregates | [English](reading-quality/README.md) · [हिन्दी](reading-quality/README.hi.md) |
+| Receipt rounding | Decimal arithmetic and two accounting policies | [English](receipt-rounding/README.md) · [हिन्दी](receipt-rounding/README.hi.md) |
+| Shift coverage | Immutable maps and absent versus zero-valued slots | [English](shift-coverage/README.md) · [हिन्दी](shift-coverage/README.hi.md) |
+
+Start with **Room bookings** if you already know functions but want to learn how
+to choose a boundary test. Start with **Inventory reservations** if you want to
+practice preserving state when an operation is rejected. **Receipt rounding**
+and **Shift coverage** are independent follow-ups, not prerequisites.
+
+### How to work through a lab
+
+1. Read the rules without reading the domain implementation.
+2. Predict each output line; make a note when a rejected operation should
+   leave its input unchanged.
+3. Run the app and compare it to the checked-in output.
+4. Read the focused project tests. Identify whether each test proves a
+   successful result, rejection, state preservation, or a combination.
+5. Try a practice change on your own branch, record a failing test under the
+   old implementation, then update the business rule and output fixture.
+
+किसी एक प्रोजेक्ट का हिन्दी गाइड खोलें। पहले नियम पढ़ें और अपेक्षित आउटपुट
+खुद लिखें। फिर ऐप चलाकर नतीजा मिलाएँ। गलत या सीमा पर दिए गए मानों के लिए
+अलग टेस्ट लिखें। पुराना कोर्स और ये प्रोजेक्ट अलग कंपाइलर संस्करणों के लिए हैं।
+
+## Verify more than one project
+
+Download the appropriate platform release from the
+[compiler release page](https://github.com/scarp-lang/scarp/releases/tag/v0.0.8-alpha.6).
+Check the archive against the companion checksums from GitHub before extracting.
+From this repository's root with Python 3 installed:
+
+```text
+python scripts/verify_applied_labs.py /absolute/path/to/scarp
+python scripts/verify_applied_labs.py C:/absolute/path/to/scarp.exe --only receipt-rounding --only shift-coverage
+```
+
+This runner checks the precise compiler version, manifests, relative test
+inventory, static verification, both explicit and implicit entry-point
+launches and exact UTF-8 stdout, followed by the Scarp project tests. It does
+not run historical examples or publish a site.
