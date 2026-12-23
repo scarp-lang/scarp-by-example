@@ -41,6 +41,8 @@ Compare the printed lines with [the expected output](expected.stdout). A success
 
 - [overlap](tests/overlap.srp): Adjacent boundaries are permitted, and one overlapping minute is sufficient for rejection.
 
+[Minute-by-minute check](tests/minute-oracle.srp) marks actual occupied minutes in a six-minute toy day and checks 1,764 pairs in both argument orders. The reference is intentionally inefficient and small; the production inequality remains constant time and covers full-day intervals.
+
 ## Extend the project
 
 1. Test [0, 1) and [1439, 1440) without adding calendar rules.

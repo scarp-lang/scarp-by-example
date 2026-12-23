@@ -41,6 +41,8 @@ Compare the printed lines with [the expected output](expected.stdout). A success
 
 - [atomicity](tests/atomicity.srp): Both rejected transitions preserve the old hold; releasing exactly the hold reaches zero.
 
+[Reversibility check](tests/reversibility.srp) loops over 2,925 small stock, prior-hold, and request combinations. It predicts admission without calling the production validator. When a hold is accepted, restoring it must give exactly the original state; when it is refused, no restoration should be needed.
+
 ## Extend the project
 
 1. After release, try reserving exactly the remaining 9. Check the available balance becomes zero.

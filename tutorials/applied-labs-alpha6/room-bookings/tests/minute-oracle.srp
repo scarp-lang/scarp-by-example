@@ -1,0 +1,29 @@
+// Check the interval inequality against actual occupancy on a tiny day.
+import "../src/domain.srp" as domain;
+
+pure funcra enumerated_overlap(a_start: integer, a_stop: integer, b_start: integer, b_stop: integer) -> boolean {
+    if a_start >= a_stop or b_start >= b_stop {
+        return false;
+    }
+    repeat 6 as minute {
+        if a_start <= minute and minute < a_stop and b_start <= minute and minute < b_stop {
+            return true;
+        }
+    }
+    return false;
+}
+
+var comparisons = 0;
+repeat 6 as a_start {
+    repeat 7 as a_stop {
+        repeat 6 as b_start {
+            repeat 7 as b_stop {
+                bind expected = enumerated_overlap(a_start, a_stop, b_start, b_stop);
+                assert(domain.overlaps(a_start, a_stop, b_start, b_stop) == expected);
+                assert(domain.overlaps(b_start, b_stop, a_start, a_stop) == expected);
+                comparisons += 1;
+            }
+        }
+    }
+}
+assert(comparisons == 1764);

@@ -41,6 +41,8 @@ Compare the printed lines with [the expected output](expected.stdout). A success
 
 - [priority](tests/priority.srp): At the tiny boundary the priority matters most; rejected negative input stays separate.
 
+[Rotation check](tests/rotation-oracle.srp) models 201 small allocations one credit at a time. The reference avoids division and remainder, so sharing the same arithmetic typo with the production allocator is less likely. Compare all three ordered positions; testing the sum alone would miss a misplaced remainder.
+
 ## Extend the project
 
 1. Split one and two credits to make the spare-unit rule visible at tiny inputs.
