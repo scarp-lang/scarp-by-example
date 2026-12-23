@@ -1,0 +1,15 @@
+pub pure funcra assess(responses: integer, eligible: integer) -> tuple<string, integer, integer> {
+    if responses < 0 or eligible < 0 or responses > eligible or eligible > 1000000 {
+        return ("invalid counts", responses, eligible);
+    }
+    if eligible == 0 {
+        return ("unavailable", responses, eligible);
+    }
+    if 5 * responses >= 4 * eligible {
+        return ("high", responses, eligible);
+    }
+    if 2 * responses >= eligible {
+        return ("medium", responses, eligible);
+    }
+    return ("low", responses, eligible);
+}

@@ -1,0 +1,22 @@
+pub pure funcra update(revision: integer, ledger: map<string, integer>, expected: integer, key: string, delta: integer) -> tuple<string, integer, map<string, integer>> {
+    if revision < 0 or revision > 1000000 {
+        return ("invalid revision", revision, ledger);
+    }
+    if (expected == revision) == false {
+        return ("stale view", revision, ledger);
+    }
+    if revision == 1000000 {
+        return ("revision limit", revision, ledger);
+    }
+    if delta == 0 or delta < -100 or delta > 100 {
+        return ("invalid delta", revision, ledger);
+    }
+    if map_contains(ledger, key) == false {
+        return ("unknown account", revision, ledger);
+    }
+    bind previous = map_get_or(ledger, key, -1);
+    if previous < 0 or previous > 100 or previous + delta < 0 or previous + delta > 100 {
+        return ("balance outside limits", revision, ledger);
+    }
+    return ("saved", revision + 1, map_set(ledger, key, previous + delta));
+}

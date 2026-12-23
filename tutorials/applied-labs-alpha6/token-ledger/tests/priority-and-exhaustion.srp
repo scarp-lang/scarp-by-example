@@ -1,0 +1,13 @@
+import "../src/domain.srp" as domain;
+
+bind p = [map: "first": 0];
+bind (stale, old, unchanged) = domain.update(1, p, 0, "missing", 0);
+assert(stale == "stale view");
+assert(old == 1);
+assert(unchanged == p);
+bind (full, revision, same) = domain.update(1000000, p, 1000000, "first", 1);
+assert(full == "revision limit");
+assert(revision == 1000000);
+assert(same == p);
+bind (bad, _, _) = domain.update(1, p, 1, "first", -1);
+assert(bad == "balance outside limits");

@@ -1,0 +1,27 @@
+pub pure funcra median(a: integer, b: integer, c: integer) -> integer {
+    if (a <= b and b <= c) or (c <= b and b <= a) {
+        return b;
+    }
+    if (b <= a and a <= c) or (c <= a and a <= b) {
+        return a;
+    }
+    return c;
+}
+
+pub pure funcra smooth(values: list<integer>) -> tuple<boolean, list<integer>> {
+    bind count = list_len(values);
+    if count > 100 {
+        return (false, [list: <integer>]);
+    }
+    if count < 3 {
+        return (true, values);
+    }
+    var filtered = [list: values[0]];
+    repeat count - 2 as step {
+        bind i = step + 1;
+        bind output_value = median(values[i - 1], values[i], values[i + 1]);
+        filtered = list_push(filtered, output_value);
+    }
+    filtered = list_push(filtered, values[count - 1]);
+    return (true, filtered);
+}

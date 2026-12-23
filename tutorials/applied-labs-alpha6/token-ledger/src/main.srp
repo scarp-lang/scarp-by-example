@@ -1,0 +1,7 @@
+import "domain.srp" as domain;
+
+bind original = [map: "demo": 10];
+bind (first, updated, edited) = domain.update(3, original, 3, "demo", -2);
+print(first, updated, map_get_or(edited, "demo", 0));
+bind (old, same_rev, same_map) = domain.update(updated, edited, 3, "demo", 1);
+print(old, same_rev, map_get_or(same_map, "demo", 0));
