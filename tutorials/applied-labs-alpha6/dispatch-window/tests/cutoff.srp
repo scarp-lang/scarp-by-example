@@ -1,0 +1,6 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.dispatch_day(4, 899, 900) == 4);
+assert(domain.dispatch_day(4, 900, 900) == 0);
+assert(domain.dispatch_day(1, 0, 0) == 2);
+assert(domain.dispatch_day(4, 1439, 1440) == 4);

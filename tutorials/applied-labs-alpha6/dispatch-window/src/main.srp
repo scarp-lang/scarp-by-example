@@ -1,0 +1,7 @@
+import "domain.srp" as domain;
+
+bind cutoff = 900;
+print("before:", domain.day_name(domain.dispatch_day(4, 899, cutoff)));
+print("at:", domain.day_name(domain.dispatch_day(4, 900, cutoff)));
+print("weekend:", domain.day_name(domain.dispatch_day(5, 20, cutoff)));
+print("bad:", domain.day_name(domain.dispatch_day(0, 1440, cutoff)));

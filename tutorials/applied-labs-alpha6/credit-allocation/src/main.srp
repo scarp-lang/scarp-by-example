@@ -1,0 +1,15 @@
+import "domain.srp" as domain;
+
+funcra announce(total: integer) -> unit {
+    bind (first, second, third, accepted) = domain.split(total);
+    if accepted {
+        print(total, first, second, third, domain.ordered(first, second, third));
+    } else {
+        print("rejected", total);
+    }
+}
+
+announce(20);
+announce(21);
+announce(22);
+announce(-2);

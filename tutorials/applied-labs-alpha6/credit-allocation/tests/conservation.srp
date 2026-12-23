@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+repeat 41 as total {
+    bind (first, second, third, accepted) = domain.split(total);
+    assert(accepted);
+    assert(first + second + third == total);
+    assert(domain.ordered(first, second, third));
+}

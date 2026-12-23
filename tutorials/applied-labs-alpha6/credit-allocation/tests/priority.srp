@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (first, second, third, accepted) = domain.split(2);
+assert(accepted);
+assert(first == 1);
+assert(second == 1);
+assert(third == 0);
+bind (zero_a, zero_b, zero_c, negative_ok) = domain.split(-1);
+assert(negative_ok == false);
+assert(zero_a + zero_b + zero_c == 0);

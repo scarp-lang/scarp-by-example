@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.dispatch_day(-1, 11, 200) == -1);
+assert(domain.dispatch_day(7, 11, 200) == -1);
+assert(domain.dispatch_day(1, -1, 200) == -1);
+assert(domain.dispatch_day(1, 1440, 200) == -1);
+assert(domain.dispatch_day(1, 20, 1441) == -1);
+assert(domain.day_name(-1) == "invalid");
