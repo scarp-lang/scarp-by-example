@@ -16,6 +16,8 @@ or live data. Every lab keeps the application logic and its entry point separate
 | Reading quality | Admission ranges and explicit missing aggregates | [English](reading-quality/README.md) · [हिन्दी](reading-quality/README.hi.md) |
 | Receipt rounding | Decimal arithmetic and two accounting policies | [English](receipt-rounding/README.md) · [हिन्दी](receipt-rounding/README.hi.md) |
 | Shift coverage | Immutable maps and absent versus zero-valued slots | [English](shift-coverage/README.md) · [हिन्दी](shift-coverage/README.hi.md) |
+| Archive capacity | Exact BigInt quotient/remainder without narrowing | [English](archive-capacity/README.md) · [हिन्दी](archive-capacity/README.hi.md) |
+| Translated badges | Independent code-point and UTF-8 storage budgets | [English](translated-badges/README.md) · [हिन्दी](translated-badges/README.hi.md) |
 
 Start with **Room bookings** if you already know functions but want to learn how
 to choose a boundary test. Start with **Inventory reservations** if you want to

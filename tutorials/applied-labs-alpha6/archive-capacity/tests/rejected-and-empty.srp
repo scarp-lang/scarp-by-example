@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (empty, none, remnant) = domain.plan(bigint("0"), bigint("4"));
+assert(empty);
+assert(none == bigint("0"));
+assert(remnant == bigint("0"));
+bind (bad, _, _) = domain.plan(bigint("-1"), bigint("4"));
+assert(bad == false);
+bind (zero_block, _, _) = domain.plan(bigint("5"), bigint("0"));
+assert(zero_block == false);

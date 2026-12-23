@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (ok, huge, partial) = domain.plan(bigint("9223372036854775809"), bigint("2"));
+assert(ok);
+assert(huge == bigint("4611686018427387905"));
+assert(partial == bigint("1"));
+bind (exact, even_packs, no_tail) = domain.plan(bigint("9223372036854775808"), bigint("2"));
+assert(exact);
+assert(even_packs == bigint("4611686018427387904"));
+assert(no_tail == bigint("0"));
