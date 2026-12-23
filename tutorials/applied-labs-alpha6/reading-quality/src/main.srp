@@ -1,0 +1,14 @@
+import "domain.srp" as domain;
+
+bind readings = [array: -5, 0, 18, 30, 35];
+bind (count, total) = domain.summarize(readings, 0, 30);
+bind (mean_value, has_mean) = domain.mean_whole(count, total);
+print("accepted", count);
+print("rejected", array_len(readings) - count);
+print("total", total);
+if has_mean {
+    print("whole mean", mean_value);
+}
+bind (empty_count, empty_total) = domain.summarize(readings, 40, 30);
+bind (_, empty_mean) = domain.mean_whole(empty_count, empty_total);
+print("inverted interval has mean", empty_mean);

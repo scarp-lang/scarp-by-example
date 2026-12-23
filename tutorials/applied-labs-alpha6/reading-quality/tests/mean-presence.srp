@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (valid_zero, has_zero) = domain.mean_whole(3, 0);
+assert(has_zero);
+assert(valid_zero == 0);
+bind (unused, has_empty) = domain.mean_whole(0, 0);
+assert(has_empty == false);
+assert(unused == 0);
+bind (none, count_sum) = domain.summarize([array: 0, 1, 2, 3, 4], 3, 1);
+assert(none == 0);
+assert(count_sum == 0);

@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.in_bounds(0, 0, 30));
+assert(domain.in_bounds(30, 0, 30));
+assert(domain.in_bounds(-1, 0, 30) == false);
+assert(domain.in_bounds(31, 0, 30) == false);
+bind (count, total) = domain.summarize([array: 0, 1, 2, 3, 4], 1, 3);
+assert(count == 3);
+assert(total == 6);

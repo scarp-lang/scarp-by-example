@@ -1,0 +1,29 @@
+pub pure funcra in_bounds(value: integer, lower: integer, upper: integer) -> boolean {
+    if lower > upper {
+        return false;
+    }
+    if value < lower {
+        return false;
+    }
+    return value <= upper;
+}
+
+pub pure funcra summarize(readings: array<integer, 5>, lower: integer, upper: integer) -> tuple<integer, integer> {
+    var count = 0;
+    var total = 0;
+    repeat array_len(readings) as position {
+        bind reading = readings[position];
+        if in_bounds(reading, lower, upper) {
+            count += 1;
+            total += reading;
+        }
+    }
+    return (count, total);
+}
+
+pub pure funcra mean_whole(count: integer, total: integer) -> tuple<integer, boolean> {
+    if count <= 0 {
+        return (0, false);
+    }
+    return (total / count, true);
+}
