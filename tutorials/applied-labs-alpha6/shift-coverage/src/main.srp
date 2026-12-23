@@ -1,0 +1,10 @@
+import "domain.srp" as domain;
+
+bind original = [map: "Tuesday": 0, "Monday": 2];
+bind proposed = domain.reschedule(original, "Monday", 1);
+print("Monday", domain.staffed(original, "Monday"), domain.staffed(proposed, "Monday"));
+bind rejected = domain.close_empty(proposed, "Monday");
+print("kept staffed", rejected == proposed);
+bind reduced = domain.close_empty(proposed, "Tuesday");
+print("Tuesday retained in original", map_contains(original, "Tuesday"));
+print("Tuesday retained in proposal", map_contains(reduced, "Tuesday"));

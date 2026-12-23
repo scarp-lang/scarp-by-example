@@ -1,0 +1,25 @@
+pub pure funcra staffed(roster: map<string, integer>, slot: string) -> integer {
+    return map_get_or(roster, slot, -1);
+}
+
+pub pure funcra reschedule(roster: map<string, integer>, slot: string, adjustment: integer) -> map<string, integer> {
+    bind current = staffed(roster, slot);
+    if current < 0 or current > 24 or adjustment < -24 or adjustment > 24 {
+        return roster;
+    }
+    bind requested = current + adjustment;
+    if requested < 0 or requested > 24 {
+        return roster;
+    }
+    if requested == current {
+        return roster;
+    }
+    return map_set(roster, slot, requested);
+}
+
+pub pure funcra close_empty(roster: map<string, integer>, slot: string) -> map<string, integer> {
+    if staffed(roster, slot) == 0 {
+        return map_remove(roster, slot);
+    }
+    return roster;
+}
