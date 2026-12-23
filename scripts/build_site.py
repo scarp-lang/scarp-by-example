@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import applied_labs_pages
 import argparse
 import html
 import json
@@ -28,8 +29,10 @@ ASSETS = ROOT / "site"
 REPOSITORY = "https://github.com/scarp-lang/scarp-by-example"
 COMPILER = "https://github.com/scarp-lang/scarp"
 PUBLIC_SITE = "https://scarp-lang.github.io/scarp-by-example/"
-# Exact, independent route-count contract. Increase only with explicit new pages.
-EXPECTED_SITE_PAGES = 98
+# Existing routes have a fixed contract. Each applied project directory adds
+# two language routes, plus one shared catalog; raw files are not HTML pages.
+APPLIED_TRACK = ROOT / "tutorials" / "applied-labs-alpha6"
+EXPECTED_SITE_PAGES = 98 + 1 + 2 * sum(p.is_dir() for p in APPLIED_TRACK.iterdir())
 
 
 @dataclass(frozen=True)
@@ -183,6 +186,7 @@ def page_shell(page: str, title: str, description: str, main: str, layout: str =
 <a href="{home}#search-area">Search</a>
 <a href="{escape(rel(page, "projects/index.html"))}">Projects</a>
 <a href="{escape(rel(page, "labs/index.html"))}">Coding labs</a>
+<a href="{escape(rel(page, applied_labs_pages.INDEX))}">Applied projects</a>
 <a href="{COMPILER}">Compiler</a>
 <a href="{REPOSITORY}">GitHub</a>"""
     return f"""<!doctype html>
@@ -1875,6 +1879,7 @@ def build(destination: Path) -> int:
         path.write_text(render_lesson_page(lesson, lessons, chapters[lesson.section],
                                            target, hindi_notes[lesson.source_path], questions),
                         encoding="utf-8", newline="\n")
+    applied_routes = applied_labs_pages.write(ROOT, destination, page_shell, rel)
     # Discoverable, stable directory URLs for search engines and learners.
     urls = ["index.html", "projects/index.html", "projects/declarative/index.html",
             "projects/migration/index.html",
@@ -1885,6 +1890,7 @@ def build(destination: Path) -> int:
             "workshops/structured-patterns/index.html",
             "workshops/structured-patterns/diagnostics/index.html", "labs/index.html"]
     urls.extend(route for route, _ in workshop_routes)
+    urls.extend(applied_routes)
     urls.extend(alpha14_example_path(slug) for _, slug, *_ in ALPHA14_WORKSHOP)
     urls.extend(lab.url for lab in labs)
     urls.extend(chapter_url(section) for section in chapters)
