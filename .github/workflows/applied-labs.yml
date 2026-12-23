@@ -5,11 +5,13 @@ on:
     paths:
       - 'tutorials/applied-labs-alpha6/**'
       - 'scripts/verify_applied_labs.py'
+      - 'scripts/test_verify_applied_labs.py'
       - '.github/workflows/applied-labs.yml'
   pull_request:
     paths:
       - 'tutorials/applied-labs-alpha6/**'
       - 'scripts/verify_applied_labs.py'
+      - 'scripts/test_verify_applied_labs.py'
       - '.github/workflows/applied-labs.yml'
   workflow_dispatch:
 permissions:
@@ -53,6 +55,8 @@ jobs:
                   shutil.copyfileobj(source, destination)
               binary.chmod(0o755)
           PY
+      - name: Verify the lab runner's report checks
+        run: python -B -m unittest discover -s scripts -p test_verify_applied_labs.py
       - name: Verify launches and project tests
         shell: bash
         run: python scripts/verify_applied_labs.py "$RUNNER_TEMP/scarp-applied-labs"

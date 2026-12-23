@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACK = ROOT / "tutorials" / "applied-labs-alpha6"
@@ -105,6 +105,84 @@ def run(compiler: Path, cwd: Path, *args: str) -> bytes:
     return result.stdout
 
 
+def require_json(data: bytes, context: str) -> dict:
+    """Accept only one object under the pinned v1 CLI schema."""
+
+    def unique_fields(pairs: list[tuple[str, object]]) -> dict:
+        result = {}
+        for field, value in pairs:
+            require(field not in result, f"{context}: duplicate field {field!r}")
+            result[field] = value
+        return result
+
+    try:
+        value = json.loads(data.decode("utf-8"), object_pairs_hook=unique_fields)
+    except (UnicodeDecodeError, ValueError) as error:
+        raise LabFailure(f"{context}: invalid UTF-8 JSON report") from error
+    require(type(value) is dict, f"{context}: report is not an object")
+    version = value.get("schema_version")
+    require(type(version) is int and version == 1, f"{context}: unexpected schema version")
+    return value
+
+
+def verify_metadata(data: bytes, key: str) -> None:
+    context = f"{key}: project info"
+    report = require_json(data, context)
+    expected = {
+        "name": key,
+        "version": "0.1.0",
+        "type": "application",
+        "entry": "src/main.srp",
+        "manifest": "scarp.project",
+        "format": "v2",
+    }
+    for field, value in expected.items():
+        require(report.get(field) == value, f"{context}: unexpected {field}")
+
+
+def verify_test_report(data: bytes, example: Example, mode: str) -> None:
+    context = f"{example.key}: test {mode}"
+    require(mode in ("list", "run"), f"{context}: unexpected validation mode")
+    report = require_json(data, context)
+    require(report.get("mode") == mode, f"{context}: unexpected report mode")
+    expectations = {
+        "discovered": len(example.tests),
+        "passed": len(example.tests) if mode == "run" else 0,
+        "failed": 0,
+    }
+    for field, value in expectations.items():
+        actual = report.get(field)
+        require(type(actual) is int and actual == value, f"{context}: unexpected {field}: {actual!r}")
+    rows = report.get("tests")
+    require(isinstance(rows, list) and len(rows) == len(example.tests), f"{context}: unexpected test rows")
+    required_status = "passed" if mode == "run" else "discovered"
+    paths = []
+    for row in rows:
+        require(isinstance(row, dict), f"{context}: invalid test row")
+        name = row.get("path")
+        require(isinstance(name, str), f"{context}: missing relative test path")
+        name = name.replace(chr(92), "/")
+        require(name in example.tests, f"{context}: unknown test path: {name!r}")
+        require(row.get("status") == required_status, f"{context}: unexpected status for {name}")
+        paths.append(name)
+    require(tuple(sorted(paths)) == example.tests, f"{context}: incomplete or duplicated test inventory")
+
+
+def verify_catalog(track: Path, projects: list[Path]) -> None:
+    catalog = read_utf8(track / "README.md").decode()
+    expected_links = {
+        f"{project.name}/{file}"
+        for project in projects
+        for file in ("README.md", "README.hi.md")
+    }
+    entries = re.findall(r"\]\(([a-z0-9-]+/README(?:\.hi)?\.md)\)", catalog)
+    require(len(entries) == len(set(entries)), "Applied lab index repeats a guide")
+    actual = set(entries)
+    missing = ", ".join(sorted(expected_links - actual))
+    unknown = ", ".join(sorted(actual - expected_links))
+    require(actual == expected_links, f"Applied lab index mismatch; missing: {missing}; unknown: {unknown}")
+
+
 def verify_project(compiler: Path, example: Example) -> int:
     folder = example.path
     run(compiler, folder, "verify", ".")
@@ -112,18 +190,10 @@ def verify_project(compiler: Path, example: Example) -> int:
     implicit = run(compiler, folder, "exec")
     require(explicit == example.expected, f"{example.key}: launched output differs: {explicit[:512]!r}")
     require(implicit == example.expected, f"{example.key}: implicit exec output differs: {implicit[:512]!r}")
-    meta = json.loads(run(compiler, folder, "project", "info", "--json", "."))
-    require(isinstance(meta, dict), f"{example.key}: invalid project info")
-    require(meta.get("name") == example.key, f"{example.key}: CLI reported another project name")
-    raw = json.loads(run(compiler, folder, "test", "--list", "--json", "."))
-    require(isinstance(raw, dict) and isinstance(raw.get("tests"), list), f"{example.key}: missing discovered tests")
-    actual = tuple(sorted(
-        PurePosixPath(str(item.get("path", "")).replace("\\", "/")).as_posix()
-        for item in raw["tests"] if isinstance(item, dict)
-    ))
-    require(actual == example.tests, f"{example.key}: discovered unexpected tests: {actual!r}")
-    run(compiler, folder, "test", "--require-tests", ".")
-    return len(actual)
+    verify_metadata(run(compiler, folder, "project", "info", "--json", "."), example.key)
+    verify_test_report(run(compiler, folder, "test", "--list", "--json", "."), example, "list")
+    verify_test_report(run(compiler, folder, "test", "--require-tests", "--json", "."), example, "run")
+    return len(example.tests)
 
 
 def main() -> None:
@@ -136,6 +206,7 @@ def main() -> None:
     require(run(compiler, ROOT, "version").strip() == f"scarp {VERSION}".encode(), "Wrong Scarp compiler version.")
     projects = sorted(p for p in TRACK.iterdir() if p.is_dir())
     require(1 <= len(projects) <= MAX_PROJECTS, "Applied track project count out of range.")
+    verify_catalog(TRACK, projects)
     selected = set(args.only or (project.name for project in projects))
     require(selected <= {project.name for project in projects}, "Unknown selected lab.")
     checks = 0
