@@ -1,0 +1,11 @@
+import "domain.srp" as domain;
+
+bind blue = (9, 6, 3);
+bind green = (9, 7, 4);
+bind red = (10, 2, 10);
+bind (first, reason) = domain.compare(blue, green);
+print("Blue vs Green", first, reason);
+bind (second, red_reason) = domain.compare(red, blue);
+print("Red vs Blue", second, red_reason);
+bind (same, tie_reason) = domain.compare(blue, blue);
+print("Identical", same, tie_reason);

@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind batch: list<tuple<string, integer>> = [list: ("place", 4), ("place", 4), ("cancel", 9), ("bogus", 4), ("place", 9), ("handoff", 4)];
+bind (end, accepted, rejected) = domain.replay(batch);
+assert(accepted + rejected == list_len(batch));
+assert(accepted == 3);
+assert(rejected == 3);
+assert(list_len(end) == 1);
+assert(domain.first_card(end) == 9);

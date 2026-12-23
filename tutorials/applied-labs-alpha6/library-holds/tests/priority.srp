@@ -1,0 +1,12 @@
+import "../src/domain.srp" as domain;
+
+bind blank = [list: <integer>];
+bind (a, accepted) = domain.apply_event(blank, "place", 8);
+bind (b, placed) = domain.apply_event(a, "place", 7);
+bind (failed, wrong) = domain.apply_event(b, "handoff", 7);
+assert(accepted == "placed");
+assert(placed == "placed");
+assert(wrong == "not first");
+assert(failed == b);
+assert(domain.first_card(failed) == 8);
+assert(list_len(blank) == 0);

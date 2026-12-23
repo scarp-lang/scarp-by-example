@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (a, a_count) = domain.classify([list: "fail", "pass", "fail"], 3);
+print(a, a_count);
+bind (b, b_count) = domain.classify([list: "fail", "fail", "pass"], 2);
+print(b, b_count);
+bind (c, c_count) = domain.classify([list: "fault", "pass"], 3);
+print(c, c_count);

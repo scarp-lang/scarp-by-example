@@ -20,6 +20,9 @@ or live data. Every lab keeps the application logic and its entry point separate
 | Translated badges | Independent code-point and UTF-8 storage budgets | [English](translated-badges/README.md) · [हिन्दी](translated-badges/README.hi.md) |
 | Meter rollover | Minimum forward distance, inclusive cap, and reset ambiguity | [English](meter-rollover/README.md) · [हिन्दी](meter-rollover/README.hi.md) |
 | Sensor slot repair | Non-destructive fixed-array repair with qualified neighbors | [English](sensor-slot-repair/README.md) · [हिन्दी](sensor-slot-repair/README.hi.md) |
+| Library holds | FIFO intent, rejected transactions, and event replay | [English](library-holds/README.md) · [हिन्दी](library-holds/README.hi.md) |
+| Quality rechecks | Bounded observation loops and terminal outcomes | [English](quality-rechecks/README.md) · [हिन्दी](quality-rechecks/README.hi.md) |
+| Tournament rank | Three-stage lexicographic ranking, mirrored calls, and neutral ties | [English](tournament-rank/README.md) · [हिन्दी](tournament-rank/README.hi.md) |
 
 Start with **Room bookings** if you already know functions but want to learn how
 to choose a boundary test. Start with **Inventory reservations** if you want to

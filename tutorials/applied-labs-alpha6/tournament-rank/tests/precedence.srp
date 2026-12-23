@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind (left, rule) = domain.compare((8, 0, 0), (7, 80, 1));
+assert(left == 1);
+assert(rule == "points");
+bind (narrow, diff_rule) = domain.compare((8, 3, 0), (8, 10, 8));
+assert(narrow == 1);
+assert(diff_rule == "goal difference");

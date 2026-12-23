@@ -1,0 +1,13 @@
+import "../src/domain.srp" as domain;
+
+bind (forward, furthest) = domain.compare((5, 5, 3), (5, 6, 4));
+bind (reverse, same_rule) = domain.compare((5, 6, 4), (5, 5, 3));
+assert(forward == -1);
+assert(reverse == 1);
+assert(furthest == same_rule);
+bind (tie, tied) = domain.compare((5, 6, 4), (5, 6, 4));
+assert(tie == 0);
+assert(tied == "tied");
+bind (invalid, rejected) = domain.compare((-1, 2, 1), (0, 2, 1));
+assert(invalid == 0);
+assert(rejected == "invalid record");

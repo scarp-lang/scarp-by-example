@@ -1,0 +1,23 @@
+pub pure funcra classify(observations: list<string>, limit: integer) -> tuple<string, integer> {
+    if limit < 1 or limit > 10 {
+        return ("invalid policy", 0);
+    }
+    var consumed = 0;
+    repeat list_len(observations) as idx {
+        if consumed == limit {
+            return ("limit reached", consumed);
+        }
+        bind label = observations[idx];
+        consumed += 1;
+        if label == "pass" {
+            return ("passed", consumed);
+        }
+        if (label == "fail") == false {
+            return ("unresolved", consumed);
+        }
+    }
+    if consumed == limit {
+        return ("limit reached", consumed);
+    }
+    return ("awaiting observation", consumed);
+}
