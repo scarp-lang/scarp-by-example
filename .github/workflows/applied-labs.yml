@@ -1,0 +1,58 @@
+name: Applied project labs
+on:
+  push:
+    branches: [main, 'feat/applied-labs-*']
+    paths:
+      - 'tutorials/applied-labs-alpha6/**'
+      - 'scripts/verify_applied_labs.py'
+      - '.github/workflows/applied-labs.yml'
+  pull_request:
+    paths:
+      - 'tutorials/applied-labs-alpha6/**'
+      - 'scripts/verify_applied_labs.py'
+      - '.github/workflows/applied-labs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run-labs:
+    name: Applied labs / published alpha.6
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SCARP_ARCHIVE: scarp-0.0.8-alpha.6-x86_64-unknown-linux-gnu.tar.gz
+      SCARP_SHA256: aecb039d9c3e626ee90997340bd831d12570a31d6564cf1d64d21454f196b18c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the pinned compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.6/$SCARP_ARCHIVE" \
+            --output "$SCARP_ARCHIVE"
+          printf '%s  %s\n' "$SCARP_SHA256" "$SCARP_ARCHIVE" | sha256sum --check --strict
+          python - <<'PY'
+          import os
+          import pathlib
+          import shutil
+          import tarfile
+
+          with tarfile.open(os.environ['SCARP_ARCHIVE'], 'r:gz') as archive:
+              binaries = [
+                  member for member in archive.getmembers()
+                  if pathlib.PurePosixPath(member.name).name == 'scarp'
+              ]
+              if len(binaries) != 1 or not binaries[0].isfile() or not 0 < binaries[0].size <= 128 * 1024 * 1024:
+                  raise SystemExit('Unexpected compiler archive binary inventory')
+              binary = pathlib.Path('scarp-applied-labs')
+              with archive.extractfile(binaries[0]) as source, binary.open('xb') as destination:
+                  shutil.copyfileobj(source, destination)
+              binary.chmod(0o755)
+          PY
+      - name: Verify launches and project tests
+        shell: bash
+        run: python scripts/verify_applied_labs.py "$RUNNER_TEMP/scarp-applied-labs"
