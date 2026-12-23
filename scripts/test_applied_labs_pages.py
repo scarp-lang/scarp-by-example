@@ -70,7 +70,9 @@ class AppliedLabPageTests(unittest.TestCase):
                 self.assertIn(f'href="{lab.example.key}/index.html"', html)
                 self.assertIn(f'href="{lab.example.key}/hi/index.html" lang="hi"', html)
         self.assertIn(pages.RELEASE, html)
-        self.assertNotIn("<script", html)
+        self.assertIn("data-project-filter hidden", html)
+        self.assertIn('applied-project-filter.js" defer', html)
+        self.assertEqual(html.count("data-project-id="), len(self.labs))
         self.assertNotIn("<form", html)
 
     def test_hindi_guide_preserves_navigation_and_distinct_file_assets(self) -> None:

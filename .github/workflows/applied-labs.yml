@@ -6,12 +6,24 @@ on:
       - 'tutorials/applied-labs-alpha6/**'
       - 'scripts/verify_applied_labs.py'
       - 'scripts/test_verify_applied_labs.py'
+      - 'scripts/applied_labs_pages.py'
+      - 'scripts/test_applied_labs_pages.py'
+      - 'scripts/build_site.py'
+      - 'site/applied-project-filter.js'
+      - 'site/test_applied_project_filter.cjs'
+      - 'site/styles.css'
       - '.github/workflows/applied-labs.yml'
   pull_request:
     paths:
       - 'tutorials/applied-labs-alpha6/**'
       - 'scripts/verify_applied_labs.py'
       - 'scripts/test_verify_applied_labs.py'
+      - 'scripts/applied_labs_pages.py'
+      - 'scripts/test_applied_labs_pages.py'
+      - 'scripts/build_site.py'
+      - 'site/applied-project-filter.js'
+      - 'site/test_applied_project_filter.cjs'
+      - 'site/styles.css'
       - '.github/workflows/applied-labs.yml'
   workflow_dispatch:
 permissions:
@@ -60,3 +72,7 @@ jobs:
       - name: Verify launches and project tests
         shell: bash
         run: python scripts/verify_applied_labs.py "$RUNNER_TEMP/scarp-applied-labs"
+      - name: Check the bilingual applied catalog
+        run: |
+          python -B -m unittest discover -s scripts -p test_applied_labs_pages.py
+          node --test site/test_applied_project_filter.cjs

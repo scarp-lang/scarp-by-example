@@ -163,12 +163,15 @@ def render_index(labs: list[Lab], shell: PageShell, relative: Relative) -> str:
         page_en = escape(relative(INDEX, lab.page("en")))
         page_hi = escape(relative(INDEX, lab.page("hi")))
         cards.append(
-            f'<article class="lab-card"><h2><a href="{page_en}">{escape(lab.english.title)}</a></h2>'
-            f'<p>{escape(lab.english.summary)}</p><div class="applied-guide-actions">'
+            f'<article class="lab-card" data-project-id="{escape(lab.example.key)}" '
+            f'data-project-english="{escape(lab.english.title)}" data-project-hindi="{escape(lab.hindi.title)}" '
+            f'data-project-hindi-summary="{escape(lab.hindi.summary)}">'
+            f'<h2><a href="{page_en}">{escape(lab.english.title)}</a></h2>'
+            f'<p data-project-summary>{escape(lab.english.summary)}</p><div class="applied-guide-actions">'
             f'<a href="{page_en}">English</a><a href="{page_hi}" lang="hi" hreflang="hi">हिन्दी</a>'
             f'<span>{len(lab.example.tests)} project tests</span></div></article>'
         )
-    main = f"""<main id="main-content" class="container-wide lab-index">
+    main = f"""<main id="main-content" class="container-wide lab-index" data-applied-project-index>
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{escape(relative(INDEX, 'index.html'))}">Home</a>
 <span>/</span><span aria-current="page">Applied projects</span></nav>
 <header class="page-heading">
@@ -178,7 +181,18 @@ def render_index(labs: list[Lab], shell: PageShell, relative: Relative) -> str:
 Compare your result with its exact fixture and explain what each test proves.</p>
 <p lang="hi">नियम पढ़ें, आउटपुट का अनुमान लगाएँ और अपने कंप्यूटर पर प्रोजेक्ट चलाएँ।</p>
 <p>These projects are separate from the historical numbered course. Nothing runs in the browser.</p>
-</header><section class="lab-grid" aria-label="Applied projects">{"".join(cards)}</section></main>"""
+</header>
+<div class="applied-filter" data-project-filter hidden>
+<label for="applied-query">Filter projects <span lang="hi"> / प्रोजेक्ट खोजें</span></label>
+<div class="applied-filter-fields">
+<input id="applied-query" type="search" autocomplete="off" spellcheck="false"
+    aria-controls="applied-project-results" placeholder="Try: receipt or रसीद">
+<button type="button" data-clear-project-filter>Clear filter</button></div>
+<p role="status" aria-live="polite"></p></div>
+<p data-project-filter-empty hidden>Try a different title or topic.
+<span lang="hi">कोई और शीर्षक या विषय खोजें।</span></p>
+<section class="lab-grid" id="applied-project-results" aria-label="Applied projects">{"".join(cards)}</section>
+<script src="{escape(relative(INDEX, 'applied-project-filter.js'))}" defer></script></main>"""
     return shell(INDEX, "Applied Scarp projects", "Independent bilingual Scarp applications", main, "lab-layout")
 
 

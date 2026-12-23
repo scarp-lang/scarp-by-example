@@ -850,3 +850,34 @@ html.js-ready .search-chapter-control { display: grid; gap: .4rem; }
     min-height: 44px;
     align-content: center;
 }
+
+[data-applied-project-index] [hidden] { display: none !important; }
+
+.applied-filter { max-width: 44rem; margin-block: 1rem 1.5rem; }
+
+.applied-filter label {
+    display: block;
+    margin-block-end: .5rem;
+    font-weight: 650;
+}
+
+.applied-filter-fields {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.applied-filter-fields input,
+.applied-filter-fields button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: .4rem;
+    min-height: 44px;
+    padding: .5rem .75rem;
+}
+
+.applied-filter-fields input { flex: 1 1 14rem; min-width: 0; }
+.applied-filter-fields button:disabled { opacity: .65; }

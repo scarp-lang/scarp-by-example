@@ -1904,7 +1904,7 @@ def build(destination: Path) -> int:
     sitemap += "</urlset>\n"
     (destination / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     for asset in ("styles.css", "search-core.js", "search.js", "progress.js", "checkpoint.js",
-                  "output-practice.js", "reference-explorer.js"):
+                  "output-practice.js", "reference-explorer.js", "applied-project-filter.js"):
         shutil.copyfile(ASSETS / asset, destination / asset)
     (destination / ".nojekyll").write_text("", encoding="utf-8")
     return count
