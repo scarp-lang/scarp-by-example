@@ -1,0 +1,24 @@
+// Reserve and release are inverses over a bounded legal state space.
+import "../src/domain.srp" as domain;
+
+var states = 0;
+repeat 13 as stock {
+    repeat 15 as current {
+        repeat 15 as request {
+            bind (after, approved) = domain.reserve(stock, current, request);
+            bind admissible = current <= stock and request > 0 and current + request <= stock;
+            assert(admissible == approved);
+            if approved {
+                assert(domain.valid_state(stock, after));
+                assert(domain.available(stock, after) + request == domain.available(stock, current));
+                bind (restored, released) = domain.release(stock, after, request);
+                assert(released);
+                assert(restored == current);
+            } else {
+                assert(after == current);
+            }
+            states += 1;
+        }
+    }
+}
+assert(states == 2925);

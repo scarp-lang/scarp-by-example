@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (missing, a, b, abstain, bad) = domain.count([list: "Abstain", " Abstain ", "unknown"]);
+assert(missing == "no decision");
+assert(a == 0);
+assert(b == 0);
+assert(abstain == 2);
+assert(bad == 1);
+bind (winner, _, _, _, _) = domain.count([list: "B", "Abstain"]);
+assert(winner == "B");

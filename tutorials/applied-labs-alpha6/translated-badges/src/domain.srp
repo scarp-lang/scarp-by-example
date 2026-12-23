@@ -1,0 +1,18 @@
+pub pure funcra inspect(text: string, point_budget: integer, byte_budget: integer) -> tuple<string, integer, integer, string> {
+    bind value = text_trim(text);
+    bind points = text_len(value);
+    bind bytes = text_bytes(value);
+    if point_budget < 1 or byte_budget < 1 {
+        return ("bad budget", points, bytes, value);
+    }
+    if points == 0 {
+        return ("blank", points, bytes, value);
+    }
+    if points > point_budget {
+        return ("too many code points", points, bytes, value);
+    }
+    if bytes > byte_budget {
+        return ("too many bytes", points, bytes, value);
+    }
+    return ("accepted", points, bytes, value);
+}

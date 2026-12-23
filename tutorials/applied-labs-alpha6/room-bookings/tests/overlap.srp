@@ -1,0 +1,7 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.overlaps(540, 600, 600, 660) == false);
+assert(domain.overlaps(540, 600, 599, 660));
+assert(domain.overlaps(599, 660, 540, 600));
+assert(domain.classify(0, 1, 900, 899, 1000, 1020) == "invalid schedule");
+assert(domain.classify(1019, 1021, 900, 920, 1000, 1020) == "conflict");

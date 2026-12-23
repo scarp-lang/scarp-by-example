@@ -1,0 +1,21 @@
+pub pure funcra valid_amount(value: integer) -> boolean {
+    return value >= 0 and value <= 1000;
+}
+
+pub pure funcra allocate(state: tuple<integer, integer>, want: tuple<integer, integer>) -> tuple<string, tuple<integer, integer>> {
+    bind (boards, kits) = state;
+    bind (ask_boards, ask_kits) = want;
+    if valid_amount(boards) == false or valid_amount(kits) == false {
+        return ("invalid snapshot", state);
+    }
+    if valid_amount(ask_boards) == false or valid_amount(ask_kits) == false {
+        return ("invalid request", state);
+    }
+    if ask_boards == 0 and ask_kits == 0 {
+        return ("empty request", state);
+    }
+    if ask_boards > boards or ask_kits > kits {
+        return ("not available", state);
+    }
+    return ("allocated", (boards - ask_boards, kits - ask_kits));
+}

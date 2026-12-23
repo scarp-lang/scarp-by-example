@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind earlier = [map: "a": 20, "b": 1];
+bind (saved, revision, newer) = domain.update(88, earlier, 88, "a", 1);
+assert(saved == "saved");
+assert(revision == 89);
+assert(map_get_or(newer, "a", 0) == 21);
+assert(map_get_or(earlier, "a", 0) == 20);
+assert(map_get_or(newer, "b", 0) == 1);

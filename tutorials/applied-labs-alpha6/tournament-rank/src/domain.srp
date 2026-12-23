@@ -1,0 +1,34 @@
+pub pure funcra valid(points: integer, scored: integer, conceded: integer) -> boolean {
+    return points >= 0 and points <= 10000 and scored >= 0 and scored <= 10000 and conceded >= 0 and conceded <= 10000;
+}
+
+pub pure funcra order(a: integer, b: integer) -> integer {
+    if a > b {
+        return 1;
+    }
+    if a < b {
+        return -1;
+    }
+    return 0;
+}
+
+pub pure funcra compare(a: tuple<integer, integer, integer>, b: tuple<integer, integer, integer>) -> tuple<integer, string> {
+    bind (ap, af, aa) = a;
+    bind (bp, bf, ba) = b;
+    if valid(ap, af, aa) == false or valid(bp, bf, ba) == false {
+        return (0, "invalid record");
+    }
+    bind scores = order(ap, bp);
+    if scores > 0 or scores < 0 {
+        return (scores, "points");
+    }
+    bind balances = order(af - aa, bf - ba);
+    if balances > 0 or balances < 0 {
+        return (balances, "goal difference");
+    }
+    bind amounts = order(af, bf);
+    if amounts > 0 or amounts < 0 {
+        return (amounts, "goals scored");
+    }
+    return (0, "tied");
+}

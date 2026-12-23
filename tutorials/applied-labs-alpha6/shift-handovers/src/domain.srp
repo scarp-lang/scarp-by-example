@@ -1,0 +1,31 @@
+pub pure funcra step(state: string, event: string) -> tuple<string, boolean> {
+    if state == "draft" and event == "review" {
+        return ("review", true);
+    }
+    if state == "review" and event == "report" {
+        return ("blocked", true);
+    }
+    if state == "blocked" and event == "clear" {
+        return ("review", true);
+    }
+    if state == "review" and event == "sign" {
+        return ("signed", true);
+    }
+    return (state, false);
+}
+
+pub pure funcra replay(journal: list<string>) -> tuple<string, integer, integer> {
+    var phase = "draft";
+    var accepted = 0;
+    var rejected = 0;
+    repeat list_len(journal) as index {
+        bind (next, ok) = step(phase, journal[index]);
+        phase = next;
+        if ok {
+            accepted += 1;
+        } else {
+            rejected += 1;
+        }
+    }
+    return (phase, accepted, rejected);
+}

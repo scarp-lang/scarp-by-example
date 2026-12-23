@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind votes = [list: " A ", "B", "Abstain", "a", "", "  "];
+bind (outcome, a, b, abstain, bad) = domain.count(votes);
+assert(outcome == "tied");
+assert(a == 1);
+assert(b == 1);
+assert(abstain == 1);
+assert(bad == 3);
+assert(a + b + abstain + bad == list_len(votes));

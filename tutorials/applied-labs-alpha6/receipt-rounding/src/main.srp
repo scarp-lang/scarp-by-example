@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind raw = domain.line_charge(decimal("0.015"), 1);
+print("line policy", domain.money(domain.line_total(raw, raw, raw)));
+print("invoice policy", domain.money(domain.invoice_total(raw, raw, raw)));
+print("difference", domain.money(domain.difference(raw, raw, raw)));
+bind refund = decimal("-0.015");
+print("reversal", domain.money(domain.difference(refund, refund, refund)));

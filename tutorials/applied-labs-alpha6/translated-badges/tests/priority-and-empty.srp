@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (bad, _, _, _) = domain.inspect(" ", 0, 8);
+assert(bad == "bad budget");
+bind (empty, ep, eb, _) = domain.inspect(" ", 1, 8);
+assert(empty == "blank");
+assert(ep == 0);
+assert(eb == 0);
+bind (reason, _, _, _) = domain.inspect("éé", 1, 1);
+assert(reason == "too many code points");

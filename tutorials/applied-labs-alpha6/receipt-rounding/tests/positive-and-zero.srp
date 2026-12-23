@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind a = decimal("0.015");
+bind zero = decimal("0");
+assert(domain.difference(a, a, a) == decimal("0.02"));
+assert(domain.difference(zero, zero, zero) == zero);
+assert(domain.money(decimal("2.5")) == "2.50");
+assert(domain.line_charge(decimal("1.225"), 2) == decimal("2.45"));

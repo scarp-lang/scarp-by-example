@@ -1,0 +1,12 @@
+pub pure funcra plan(bytes: bigint, block: bigint) -> tuple<boolean, bigint, bigint> {
+    bind zero = bigint_from_integer(0);
+    if bytes < zero or block <= zero {
+        return (false, zero, zero);
+    }
+    bind full = bytes / block;
+    bind partial = bytes % block;
+    if partial == zero {
+        return (true, full, partial);
+    }
+    return (true, full + bigint_from_integer(1), partial);
+}

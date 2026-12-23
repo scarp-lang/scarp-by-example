@@ -1,0 +1,12 @@
+import "../src/domain.srp" as domain;
+
+bind (ascii, a_points, a_bytes, a) = domain.inspect(" ab ", 2, 3);
+assert(ascii == "accepted");
+assert(a_points == 2);
+assert(a_bytes == 2);
+assert(a == "ab");
+bind (unicode_status, u_points, u_bytes, u) = domain.inspect("éé", 2, 3);
+assert(unicode_status == "too many bytes");
+assert(u_points == 2);
+assert(u_bytes == 4);
+assert(u == "éé");

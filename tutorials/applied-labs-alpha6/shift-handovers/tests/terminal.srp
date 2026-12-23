@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind (signed, accepted, rejected) = domain.replay([list: "review", "sign", "clear", "report"]);
+assert(signed == "signed");
+assert(accepted == 2);
+assert(rejected == 2);
+bind (preserved, no) = domain.step("signed", "review");
+assert(preserved == "signed");
+assert(no == false);

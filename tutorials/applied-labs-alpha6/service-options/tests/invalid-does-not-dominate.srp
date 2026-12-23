@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (one, kept, bad) = domain.review([list: (-1, -1), (4, 5)]);
+assert(one == "review options");
+assert(list_len(kept) == 1);
+assert(kept[0] == 1);
+assert(bad == 1);
+bind (nothing, empty, total_bad) = domain.review([list: (-1, 3), (0, 100001)]);
+assert(nothing == "no valid options");
+assert(list_len(empty) == 0);
+assert(total_bad == 2);

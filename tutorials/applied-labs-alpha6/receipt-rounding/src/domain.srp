@@ -1,0 +1,23 @@
+pub pure funcra line_charge(price: decimal, quantity: integer) -> decimal {
+    return price * decimal_from_integer(quantity);
+}
+
+pub pure funcra post(precise: decimal) -> decimal {
+    return decimal_round(precise, 2, "half_even");
+}
+
+pub pure funcra invoice_total(a: decimal, b: decimal, c: decimal) -> decimal {
+    return post(a + b + c);
+}
+
+pub pure funcra line_total(a: decimal, b: decimal, c: decimal) -> decimal {
+    return post(a) + post(b) + post(c);
+}
+
+pub pure funcra difference(a: decimal, b: decimal, c: decimal) -> decimal {
+    return line_total(a, b, c) - invoice_total(a, b, c);
+}
+
+pub pure funcra money(amount: decimal) -> string {
+    return decimal_format(amount, 2, "half_even");
+}

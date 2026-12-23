@@ -1,0 +1,42 @@
+pub pure funcra valid_interval(start: integer, stop: integer) -> boolean {
+    if start < 0 {
+        return false;
+    }
+    if stop > 1440 {
+        return false;
+    }
+    return start < stop;
+}
+
+pub pure funcra overlaps(a_start: integer, a_stop: integer, b_start: integer, b_stop: integer) -> boolean {
+    if valid_interval(a_start, a_stop) == false {
+        return false;
+    }
+    if valid_interval(b_start, b_stop) == false {
+        return false;
+    }
+    if a_start >= b_stop {
+        return false;
+    }
+    return b_start < a_stop;
+}
+
+pub pure funcra classify(start: integer, stop: integer, first_start: integer, first_stop: integer,
+    second_start: integer, second_stop: integer) -> string {
+    if valid_interval(start, stop) == false {
+        return "invalid request";
+    }
+    if valid_interval(first_start, first_stop) == false {
+        return "invalid schedule";
+    }
+    if valid_interval(second_start, second_stop) == false {
+        return "invalid schedule";
+    }
+    if overlaps(start, stop, first_start, first_stop) {
+        return "conflict";
+    }
+    if overlaps(start, stop, second_start, second_stop) {
+        return "conflict";
+    }
+    return "available";
+}

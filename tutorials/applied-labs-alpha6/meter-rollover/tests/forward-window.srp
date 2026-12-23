@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (s0, amount) = domain.calculate(9, 2, 10, 3);
+assert(s0 == "accepted");
+assert(amount == 3);
+bind (s1, refused) = domain.calculate(9, 2, 10, 2);
+assert(s1 == "review required");
+assert(refused == 0);
+bind (s2, normal) = domain.calculate(2, 4, 10, 4);
+assert(s2 == "accepted");
+assert(normal == 2);

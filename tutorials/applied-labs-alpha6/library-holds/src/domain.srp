@@ -1,0 +1,68 @@
+pub pure funcra present(queue: list<integer>, card: integer) -> boolean {
+    repeat list_len(queue) as idx {
+        if queue[idx] == card {
+            return true;
+        }
+    }
+    return false;
+}
+
+pub pure funcra first_card(queue: list<integer>) -> integer {
+    if list_len(queue) == 0 {
+        return 0;
+    }
+    return queue[0];
+}
+
+pub pure funcra without_card(queue: list<integer>, card: integer) -> list<integer> {
+    var kept = [list: <integer>];
+    repeat list_len(queue) as idx {
+        bind value = queue[idx];
+        if (value == card) == false {
+            kept = list_push(kept, value);
+        }
+    }
+    return kept;
+}
+
+pub pure funcra apply_event(queue: list<integer>, action: string, card: integer) -> tuple<list<integer>, string> {
+    if card <= 0 {
+        return (queue, "bad card");
+    }
+    if action == "place" {
+        if present(queue, card) {
+            return (queue, "duplicate hold");
+        }
+        return (list_push(queue, card), "placed");
+    }
+    if action == "cancel" {
+        if present(queue, card) {
+            return (without_card(queue, card), "canceled");
+        }
+        return (queue, "no active hold");
+    }
+    if action == "handoff" {
+        if first_card(queue) == card {
+            return (without_card(queue, card), "handed off");
+        }
+        return (queue, "not first");
+    }
+    return (queue, "unknown event");
+}
+
+pub pure funcra replay(events: list<tuple<string, integer>>) -> tuple<list<integer>, integer, integer> {
+    var queue = [list: <integer>];
+    var accepted = 0;
+    var rejected = 0;
+    repeat list_len(events) as idx {
+        bind (action, card) = events[idx];
+        bind (candidate, status) = apply_event(queue, action, card);
+        if status == "placed" or status == "canceled" or status == "handed off" {
+            queue = candidate;
+            accepted += 1;
+        } else {
+            rejected += 1;
+        }
+    }
+    return (queue, accepted, rejected);
+}

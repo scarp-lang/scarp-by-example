@@ -1,0 +1,30 @@
+pub pure funcra split(total: integer) -> tuple<integer, integer, integer, boolean> {
+    if total < 0 {
+        return (0, 0, 0, false);
+    }
+
+    bind base = total / 3;
+    bind remainder = total % 3;
+    var first = base;
+    var second = base;
+    if remainder >= 1 {
+        first += 1;
+    }
+    if remainder >= 2 {
+        second += 1;
+    }
+    return (first, second, base, true);
+}
+
+pub pure funcra ordered(first: integer, second: integer, third: integer) -> boolean {
+    if first < second {
+        return false;
+    }
+    if second < third {
+        return false;
+    }
+    if third < 0 {
+        return false;
+    }
+    return first - third <= 1;
+}

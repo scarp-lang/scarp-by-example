@@ -1,0 +1,10 @@
+import "domain.srp" as domain;
+
+bind journal: list<tuple<string, integer>> = [list:
+    ("place", 17), ("place", 42), ("handoff", 42), ("cancel", 17),
+];
+bind (waiting, applied, refused) = domain.replay(journal);
+print("before pickup", domain.first_card(waiting), applied, refused);
+bind extended = list_push(journal, ("handoff", 42));
+bind (finished, total_applied, total_refused) = domain.replay(extended);
+print("after pickup", list_len(finished), total_applied, total_refused);

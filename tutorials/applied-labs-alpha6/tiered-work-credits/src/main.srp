@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (base, first, second, last, amount) = domain.credits(7);
+print(base, first, second, last, amount);
+bind (above, f, m, l, credited) = domain.credits(8);
+print(above, f, m, l, credited);
+bind (invalid, _, _, _, _) = domain.credits(-1);
+print("accepted negative", invalid);

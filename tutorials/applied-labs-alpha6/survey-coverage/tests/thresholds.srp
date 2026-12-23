@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (at_half, _, _) = domain.assess(5, 10);
+bind (below, _, _) = domain.assess(4, 10);
+bind (at_high, _, _) = domain.assess(80, 100);
+bind (middle, _, _) = domain.assess(79, 100);
+assert(at_half == "medium");
+assert(below == "low");
+assert(at_high == "high");
+assert(middle == "medium");

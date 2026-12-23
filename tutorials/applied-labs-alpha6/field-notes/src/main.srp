@@ -1,0 +1,7 @@
+import "domain.srp" as domain;
+
+bind sites = [list: [list: 9, 21], [list: 90], [list: -1, 120]];
+bind (status, total, count, rejected, empty, whole, remainder) = domain.aggregate(sites);
+print(status, total, count, rejected, empty, whole, remainder);
+bind (zero, z_total, z_count, _, _, z_whole, _) = domain.aggregate([list: [list: 0]]);
+print(zero, z_total, z_count, z_whole);

@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (empty, used) = domain.classify([list: <string>], 1);
+assert(empty == "awaiting observation");
+assert(used == 0);
+bind (invalid, zero) = domain.classify([list: "pass"], 11);
+assert(invalid == "invalid policy");
+assert(zero == 0);
+bind (unknown, read) = domain.classify([list: "no reading", "pass"], 3);
+assert(unknown == "unresolved");
+assert(read == 1);

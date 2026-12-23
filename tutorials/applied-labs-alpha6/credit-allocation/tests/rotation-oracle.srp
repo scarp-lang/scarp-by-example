@@ -1,0 +1,34 @@
+// Independent one-credit-at-a-time reference for small allocations.
+import "../src/domain.srp" as domain;
+
+pure funcra rotate(total: integer) -> tuple<integer, integer, integer> {
+    var first = 0;
+    var second = 0;
+    var third = 0;
+    var next = 0;
+    repeat total as idx {
+        if next == 0 {
+            first += 1;
+            next = 1;
+        } else {
+            if next == 1 {
+                second += 1;
+                next = 2;
+            } else {
+                third += 1;
+                next = 0;
+            }
+        }
+    }
+    return (first, second, third);
+}
+
+repeat 201 as total {
+    bind (expected_a, expected_b, expected_c) = rotate(total);
+    bind (a, b, c, good) = domain.split(total);
+    assert(good);
+    assert(a + b + c == total);
+    assert(a == expected_a);
+    assert(b == expected_b);
+    assert(c == expected_c);
+}

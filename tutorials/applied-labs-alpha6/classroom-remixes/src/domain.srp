@@ -1,0 +1,45 @@
+pub pure funcra valid(points: integer) -> boolean {
+    return points >= 0 and points <= 100;
+}
+
+pub pure funcra reconcile(left: map<string, integer>, right: map<string, integer>) -> tuple<map<string, integer>, map<string, tuple<integer, integer>>, list<string>> {
+    var merged = [map: <string, integer>];
+    var conflicts = [map: <string, tuple<integer, integer>>];
+    var invalid = [list: <string>];
+    bind a_keys = map_keys(left);
+    repeat list_len(a_keys) as index {
+        bind key = a_keys[index];
+        bind a = map_get_or(left, key, 0);
+        if map_contains(right, key) {
+            bind b = map_get_or(right, key, 0);
+            if valid(a) == false or valid(b) == false {
+                invalid = list_push(invalid, key);
+            } else {
+                if a == b {
+                    merged = map_set(merged, key, a);
+                } else {
+                    conflicts = map_set(conflicts, key, (a, b));
+                }
+            }
+        } else {
+            if valid(a) {
+                merged = map_set(merged, key, a);
+            } else {
+                invalid = list_push(invalid, key);
+            }
+        }
+    }
+    bind b_keys = map_keys(right);
+    repeat list_len(b_keys) as index {
+        bind key = b_keys[index];
+        if map_contains(left, key) == false {
+            bind b = map_get_or(right, key, 0);
+            if valid(b) {
+                merged = map_set(merged, key, b);
+            } else {
+                invalid = list_push(invalid, key);
+            }
+        }
+    }
+    return (merged, conflicts, invalid);
+}

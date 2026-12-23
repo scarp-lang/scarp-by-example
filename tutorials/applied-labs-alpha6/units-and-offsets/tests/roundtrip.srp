@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (ok, kelvin) = domain.celsius_to_kelvin(decimal("104.000012345"));
+bind (back, celsius) = domain.kelvin_to_celsius(kelvin);
+assert(ok);
+assert(back);
+assert(celsius == decimal("104.000012345"));
+bind (absolute_floor, zero) = domain.celsius_to_kelvin(decimal("-273.15"));
+assert(absolute_floor);
+assert(zero == decimal("0"));

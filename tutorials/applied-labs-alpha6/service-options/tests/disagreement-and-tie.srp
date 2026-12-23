@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+assert(domain.dominates((5, 10), (5, 11)));
+assert(domain.dominates((5, 10), (5, 10)) == false);
+assert(domain.dominates((5, 10), (4, 12)) == false);
+bind (status, survivors, invalid) = domain.review([list: (2, 3), (2, 3), (4, 3)]);
+assert(status == "review options");
+assert(invalid == 0);
+assert(list_len(survivors) == 2);
+assert(survivors[0] == 0);
+assert(survivors[1] == 1);

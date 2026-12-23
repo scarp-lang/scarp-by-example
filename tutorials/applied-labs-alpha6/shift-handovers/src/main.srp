@@ -1,0 +1,5 @@
+import "domain.srp" as domain;
+
+bind records = [list: "review", "report", "sign", "clear", "sign", "report"];
+bind (status, count, rejected) = domain.replay(records);
+print(status, count, rejected);

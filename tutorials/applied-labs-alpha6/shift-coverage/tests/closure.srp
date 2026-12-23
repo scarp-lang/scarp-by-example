@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind initial = [map: "one": 1, "zero": 0];
+assert(domain.close_empty(initial, "one") == initial);
+assert(domain.close_empty(initial, "missing") == initial);
+bind after = domain.close_empty(initial, "zero");
+assert(map_contains(after, "zero") == false);
+assert(map_contains(initial, "zero"));

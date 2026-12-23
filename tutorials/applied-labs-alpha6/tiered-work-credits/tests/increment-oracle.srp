@@ -1,0 +1,18 @@
+import "../src/domain.srp" as domain;
+
+var expected = 0;
+repeat 40 as count {
+    bind (ok, a, b, c, total) = domain.credits(count);
+    assert(ok);
+    assert(a + b + c == count);
+    assert(total == expected);
+    if count < 3 {
+        expected += 5;
+    } else {
+        if count < 7 {
+            expected += 8;
+        } else {
+            expected += 11;
+        }
+    }
+}

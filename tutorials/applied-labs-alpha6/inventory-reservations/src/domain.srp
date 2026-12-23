@@ -1,0 +1,40 @@
+pub pure funcra valid_state(stock: integer, reserved: integer) -> boolean {
+    if stock < 0 {
+        return false;
+    }
+    if reserved < 0 {
+        return false;
+    }
+    return reserved <= stock;
+}
+
+pub pure funcra available(stock: integer, reserved: integer) -> integer {
+    if valid_state(stock, reserved) == false {
+        return -1;
+    }
+    return stock - reserved;
+}
+
+pub pure funcra reserve(stock: integer, current: integer, request: integer) -> tuple<integer, boolean> {
+    bind remaining = available(stock, current);
+    if request <= 0 {
+        return (current, false);
+    }
+    if remaining < request {
+        return (current, false);
+    }
+    return (current + request, true);
+}
+
+pub pure funcra release(stock: integer, current: integer, request: integer) -> tuple<integer, boolean> {
+    if valid_state(stock, current) == false {
+        return (current, false);
+    }
+    if request <= 0 {
+        return (current, false);
+    }
+    if request > current {
+        return (current, false);
+    }
+    return (current - request, true);
+}

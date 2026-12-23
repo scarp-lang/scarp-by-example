@@ -1,0 +1,7 @@
+import "../src/domain.srp" as domain;
+
+bind initial = [map: "Day": 1, "Night": 24];
+assert(domain.staffed(domain.reschedule(initial, "Day", 23), "Day") == 24);
+assert(domain.reschedule(initial, "Day", 24) == initial);
+assert(domain.reschedule(initial, "Night", 1) == initial);
+assert(domain.reschedule(initial, "Weekend", 1) == initial);

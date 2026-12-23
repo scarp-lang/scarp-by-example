@@ -1,0 +1,15 @@
+import "../src/domain.srp" as domain;
+
+bind (ok, values) = domain.smooth([list: -4, -1]);
+assert(ok);
+assert(values == [list: -4, -1]);
+assert(domain.median(50, 2, 50) == 50);
+assert(domain.median(1, 3, 2) == 2);
+assert(domain.median(9, 1, 4) == 4);
+var too_many = [list: <integer>];
+repeat 101 as idx {
+    too_many = list_push(too_many, idx);
+}
+bind (denied, empty) = domain.smooth(too_many);
+assert(denied == false);
+assert(list_len(empty) == 0);

@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (gate, gate_points, gate_bytes, gate_label) = domain.inspect(" Gate  ", 4, 5);
+print(gate, gate_points, gate_bytes, gate_label);
+bind (cafe, cafe_points, cafe_bytes, cafe_label) = domain.inspect("café", 4, 5);
+print(cafe, cafe_points, cafe_bytes, cafe_label);
+bind (accents, accent_points, accent_bytes, _) = domain.inspect("ééé", 4, 5);
+print(accents, accent_points, accent_bytes);

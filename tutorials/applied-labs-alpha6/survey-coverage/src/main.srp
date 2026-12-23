@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (high, a, b) = domain.assess(8, 10);
+print(high, a, b);
+bind (low, c, d) = domain.assess(499, 1000);
+print(low, c, d);
+bind (empty, e, f) = domain.assess(0, 0);
+print(empty, e, f);

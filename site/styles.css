@@ -776,3 +776,108 @@ html.js-ready .search-chapter-control { display: grid; gap: .4rem; }
 .lab-stretch-indicator { display: block; color: var(--muted); font-size: .85rem; margin-top: .75rem; }
 .lab-stretch { scroll-margin-top: 96px; }
 @media print { .lab-stretch .copy-button { display: none; } }
+
+/* Applied projects are reference pages, not interactive compiler sessions. */
+.applied-project {
+    max-width: 76rem;
+    margin-inline: auto;
+    min-width: 0;
+}
+
+.applied-guide {
+    max-width: 76ch;
+    overflow-wrap: anywhere;
+}
+
+.applied-guide p,
+.applied-guide li {
+    line-height: 1.65;
+}
+
+.applied-guide li + li {
+    margin-block-start: 0.5rem;
+}
+
+.applied-guide h2,
+.applied-source h2 {
+    margin-block-start: 2rem;
+}
+
+.applied-guide pre,
+.applied-file pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.applied-guide pre {
+    padding: 1rem;
+    border-radius: .5rem;
+}
+
+.applied-guide-actions {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: .5rem;
+}
+
+.applied-guide-actions a,
+.applied-guide a,
+.applied-file a {
+    text-underline-offset: .2em;
+}
+
+.applied-file {
+    min-width: 0;
+    margin-block: .75rem;
+}
+
+.applied-file summary {
+    cursor: pointer;
+    padding-block: .65rem;
+    overflow-wrap: anywhere;
+}
+
+.applied-file summary:focus-visible,
+.applied-guide a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: .25rem;
+}
+
+.applied-layout .page-heading a[hreflang] {
+    display: inline-block;
+    min-height: 44px;
+    align-content: center;
+}
+
+[data-applied-project-index] [hidden] { display: none !important; }
+
+.applied-filter { max-width: 44rem; margin-block: 1rem 1.5rem; }
+
+.applied-filter label {
+    display: block;
+    margin-block-end: .5rem;
+    font-weight: 650;
+}
+
+.applied-filter-fields {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.applied-filter-fields input,
+.applied-filter-fields button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: .4rem;
+    min-height: 44px;
+    padding: .5rem .75rem;
+}
+
+.applied-filter-fields input { flex: 1 1 14rem; min-width: 0; }
+.applied-filter-fields button:disabled { opacity: .65; }

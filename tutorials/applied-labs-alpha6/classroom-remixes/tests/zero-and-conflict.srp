@@ -1,0 +1,12 @@
+import "../src/domain.srp" as domain;
+
+bind l = [map: "one": 0, "two": 50];
+bind r = [map: "two": 70, "three": 0];
+bind (joined, conflicts, _) = domain.reconcile(l, r);
+assert(map_contains(joined, "one"));
+assert(map_contains(joined, "three"));
+assert(map_contains(joined, "two") == false);
+bind (first, second) = map_get_or(conflicts, "two", (0, 0));
+assert(first == 50);
+assert(second == 70);
+assert(map_get_or(l, "two", 0) == 50);

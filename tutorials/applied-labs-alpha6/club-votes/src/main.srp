@@ -1,0 +1,7 @@
+import "domain.srp" as domain;
+
+bind votes = [list: " A ", "A", "B", "Abstain", "a"];
+bind (winner, a, b, skipped, rejected) = domain.count(votes);
+print(winner, a, b, skipped, rejected);
+bind (tied, _, _, _, _) = domain.count([list: "A", "B"]);
+print(tied);

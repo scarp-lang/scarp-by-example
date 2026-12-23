@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind raw = [list: 8, 9, 100, 10, 11];
+bind (ok, filtered) = domain.smooth(raw);
+assert(ok);
+assert(raw[2] == 100);
+assert(filtered == [list: 8, 9, 10, 11, 11]);
+assert(list_len(filtered) == list_len(raw));

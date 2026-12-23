@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind source = [array: 1, -1, -1, 2];
+bind (decision, after) = domain.repair(source, 2);
+assert(decision == "cannot estimate");
+assert(after == source);
+bind (boundary, unchanged) = domain.repair(source, 3);
+assert(boundary == "not an interior slot");
+assert(unchanged == source);

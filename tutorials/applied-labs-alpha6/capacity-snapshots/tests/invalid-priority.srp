@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind bad = (-1, 3);
+bind (bad_snapshot, original) = domain.allocate(bad, (-1, 0));
+assert(bad_snapshot == "invalid snapshot");
+assert(original == bad);
+bind (invalid_request, _) = domain.allocate((1, 2), (0, -1));
+assert(invalid_request == "invalid request");
+bind (unchanged, after) = domain.allocate((1, 2), (0, 0));
+assert(unchanged == "empty request");
+assert(after == (1, 2));

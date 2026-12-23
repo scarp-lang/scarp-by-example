@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (none, a, b) = domain.assess(0, 0);
+assert(none == "unavailable");
+assert(a == 0);
+assert(b == 0);
+bind (bad, supplied, _) = domain.assess(23, 22);
+assert(bad == "invalid counts");
+assert(supplied == 23);
+bind (outside, _, _) = domain.assess(1000000, 1000001);
+assert(outside == "invalid counts");

@@ -1,0 +1,9 @@
+import "domain.srp" as domain;
+
+bind first_start = 540;
+bind first_stop = 600;
+bind second_start = 660;
+bind second_stop = 720;
+print("between:", domain.classify(600, 660, first_start, first_stop, second_start, second_stop));
+print("during:", domain.classify(590, 610, first_start, first_stop, second_start, second_stop));
+print("zero:", domain.classify(720, 720, first_start, first_stop, second_start, second_stop));

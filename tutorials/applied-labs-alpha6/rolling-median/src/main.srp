@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind raw = [list: 8, 9, 100, 10, 11];
+bind (ok, derived) = domain.smooth(raw);
+print(ok, list_len(derived));
+repeat list_len(derived) as column {
+    print(column, raw[column], derived[column]);
+}

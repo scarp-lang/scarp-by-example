@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind (decision, used) = domain.classify([list: "fail", "pass", "fail"], 2);
+assert(decision == "passed");
+assert(used == 2);
+bind (closed, count) = domain.classify([list: "fail", "fail", "pass"], 2);
+assert(closed == "limit reached");
+assert(count == 2);
