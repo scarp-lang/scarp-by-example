@@ -1,0 +1,15 @@
+import "../src/domain.srp" as domain;
+
+bind (missing, _, count, excluded, groups, _, _) = domain.aggregate([list: [list: <integer>], [list: -1, 101]]);
+assert(missing == "unavailable");
+assert(count == 0);
+assert(excluded == 2);
+assert(groups == 2);
+var many = [list: <list<integer>>];
+repeat 17 as idx {
+    many = list_push(many, [list: 17]);
+}
+bind (too_many, total, accepted, _, _, _, _) = domain.aggregate(many);
+assert(too_many == "too much data");
+assert(total == 0);
+assert(accepted == 0);

@@ -1,0 +1,12 @@
+import "../src/domain.srp" as domain;
+
+bind l = [map: "outlier": 101, "shared": 20];
+bind r = [map: "outlier": 99, "shared": 20];
+bind (joined, conflicts, invalid) = domain.reconcile(l, r);
+bind (reverse, reverse_conflicts, reverse_invalid) = domain.reconcile(r, l);
+assert(joined == reverse);
+assert(conflicts == reverse_conflicts);
+assert(invalid == reverse_invalid);
+assert(map_get_or(joined, "shared", 0) == 20);
+assert(invalid[0] == "outlier");
+assert(map_contains(joined, "outlier") == false);

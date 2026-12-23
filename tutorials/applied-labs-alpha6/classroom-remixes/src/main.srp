@@ -1,0 +1,9 @@
+import "domain.srp" as domain;
+
+bind left = [map: "triangle": 95, "circle": 30, "hexagon": 0];
+bind right = [map: "triangle": 95, "circle": 60, "rectangle": 75];
+bind (merged, conflicts, invalid) = domain.reconcile(left, right);
+bind (a, b) = map_get_or(conflicts, "circle", (-1, -1));
+print("accepted", map_len(merged), map_get_or(merged, "hexagon", -1));
+print("circle review", a, b);
+print("invalid", list_len(invalid));

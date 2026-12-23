@@ -1,0 +1,42 @@
+pub pure funcra limits_ok(sites: list<list<integer>>) -> boolean {
+    if list_len(sites) > 16 {
+        return false;
+    }
+    repeat list_len(sites) as index {
+        if list_len(sites[index]) > 32 {
+            return false;
+        }
+    }
+    return true;
+}
+
+pub pure funcra aggregate(sites: list<list<integer>>) -> tuple<string, integer, integer, integer, integer, integer, integer> {
+    if limits_ok(sites) == false {
+        return ("too much data", 0, 0, 0, 0, 0, 0);
+    }
+    var accepted = 0;
+    var rejected = 0;
+    var empty = 0;
+    var total = 0;
+    repeat list_len(sites) as group {
+        bind readings = sites[group];
+        var group_accepted = 0;
+        repeat list_len(readings) as idx {
+            bind value = readings[idx];
+            if value >= 0 and value <= 100 {
+                total += value;
+                accepted += 1;
+                group_accepted += 1;
+            } else {
+                rejected += 1;
+            }
+        }
+        if group_accepted == 0 {
+            empty += 1;
+        }
+    }
+    if accepted == 0 {
+        return ("unavailable", 0, 0, rejected, empty, 0, 0);
+    }
+    return ("reported", total, accepted, rejected, empty, total / accepted, total % accepted);
+}
