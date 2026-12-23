@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (bad, empty, zero) = domain.plan([list: (5, -1, -1), (2, 1, -1)]);
+assert(bad == "invalid dependency");
+assert(list_len(empty) == 0);
+assert(zero == 0);
+bind (negative, _, _) = domain.plan([list: (1, -2, -1)]);
+assert(negative == "invalid dependency");
+bind (minutes, _, _) = domain.plan([list: (1441, -1, -1)]);
+assert(minutes == "invalid duration");

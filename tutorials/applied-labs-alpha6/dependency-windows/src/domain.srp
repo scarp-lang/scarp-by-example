@@ -1,0 +1,39 @@
+pub pure funcra allowed_dependency(value: integer, before: integer) -> boolean {
+    return value >= -1 and value < before;
+}
+
+pub pure funcra starting_at(finishes: list<integer>, index: integer) -> integer {
+    if index < 0 {
+        return 0;
+    }
+    return finishes[index];
+}
+
+pub pure funcra later(a: integer, b: integer) -> integer {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+pub pure funcra plan(tasks: list<tuple<integer, integer, integer>>) -> tuple<string, list<integer>, integer> {
+    bind blank = [list: <integer>];
+    if list_len(tasks) > 12 {
+        return ("too many tasks", blank, 0);
+    }
+    var finishes = blank;
+    var total = 0;
+    repeat list_len(tasks) as idx {
+        bind (minutes, left, right) = tasks[idx];
+        if minutes < 0 or minutes > 1440 {
+            return ("invalid duration", blank, 0);
+        }
+        if allowed_dependency(left, idx) == false or allowed_dependency(right, idx) == false {
+            return ("invalid dependency", blank, 0);
+        }
+        bind done = later(starting_at(finishes, left), starting_at(finishes, right)) + minutes;
+        finishes = list_push(finishes, done);
+        total = later(total, done);
+    }
+    return ("planned", finishes, total);
+}

@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind (draft, accepted, rejected) = domain.replay([list: "sign", "clear", "report"]);
+assert(draft == "draft");
+assert(accepted == 0);
+assert(rejected == 3);
+bind (blocked, applied, refused) = domain.replay([list: "review", "report", "sign"]);
+assert(blocked == "blocked");
+assert(applied == 2);
+assert(refused == 1);

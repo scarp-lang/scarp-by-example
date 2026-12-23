@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind (valid, delta) = domain.difference(decimal("10.2"), decimal("1.1"));
+assert(valid);
+assert(delta == decimal("-9.1"));
+bind (invalid, _) = domain.difference(decimal("-273.151"), decimal("0"));
+assert(invalid == false);
+bind (missing, _) = domain.kelvin_to_celsius(decimal("-0.001"));
+assert(missing == false);

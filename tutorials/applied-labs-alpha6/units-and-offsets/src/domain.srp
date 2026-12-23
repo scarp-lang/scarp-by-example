@@ -1,0 +1,23 @@
+pub pure funcra celsius_to_kelvin(celsius: decimal) -> tuple<boolean, decimal> {
+    bind converted = celsius + decimal("273.15");
+    if converted < decimal("0") {
+        return (false, decimal("0"));
+    }
+    return (true, converted);
+}
+
+pub pure funcra kelvin_to_celsius(kelvin: decimal) -> tuple<boolean, decimal> {
+    if kelvin < decimal("0") {
+        return (false, decimal("0"));
+    }
+    return (true, kelvin - decimal("273.15"));
+}
+
+pub pure funcra difference(before: decimal, after: decimal) -> tuple<boolean, decimal> {
+    bind (first, _) = celsius_to_kelvin(before);
+    bind (last, _) = celsius_to_kelvin(after);
+    if first and last {
+        return (true, after - before);
+    }
+    return (false, decimal("0"));
+}

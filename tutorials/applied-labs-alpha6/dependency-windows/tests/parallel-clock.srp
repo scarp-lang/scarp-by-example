@@ -1,0 +1,9 @@
+import "../src/domain.srp" as domain;
+
+bind (status, times, total) = domain.plan([list: (13, -1, -1), (5, -1, -1), (2, 1, 0), (1, -1, -1)]);
+assert(status == "planned");
+assert(times[0] == 13);
+assert(times[1] == 5);
+assert(times[2] == 15);
+assert(times[3] == 1);
+assert(total == 15);

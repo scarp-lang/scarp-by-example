@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (allowed, kelvin) = domain.celsius_to_kelvin(decimal("0"));
+print(allowed, kelvin);
+bind (ok, change) = domain.difference(decimal("5"), decimal("-1"));
+print(ok, change);
+bind (invalid, _) = domain.kelvin_to_celsius(decimal("-0.01"));
+print("negative Kelvin admitted", invalid);

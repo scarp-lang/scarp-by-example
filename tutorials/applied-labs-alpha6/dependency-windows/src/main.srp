@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind tasks = [list: (8, -1, -1), (5, -1, -1), (4, 0, 1), (1, -1, -1)];
+bind (status, finishes, length) = domain.plan(tasks);
+print(status, length);
+repeat list_len(finishes) as index {
+    print(index, finishes[index]);
+}
