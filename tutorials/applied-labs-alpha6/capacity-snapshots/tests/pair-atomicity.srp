@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind prior = (20, 3);
+bind (declined, same) = domain.allocate(prior, (5, 4));
+assert(declined == "not available");
+assert(same == prior);
+bind (allowed, after) = domain.allocate(same, (5, 3));
+assert(allowed == "allocated");
+assert(after == (15, 0));
+assert(prior == (20, 3));

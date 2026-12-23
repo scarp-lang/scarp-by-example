@@ -1,0 +1,9 @@
+import "domain.srp" as domain;
+
+bind initial = (6, 5);
+bind (failure, unchanged) = domain.allocate(initial, (2, 8));
+bind (x, y) = unchanged;
+print(failure, x, y);
+bind (success, rest) = domain.allocate(unchanged, (2, 5));
+bind (a, b) = rest;
+print(success, a, b);

@@ -1,0 +1,11 @@
+import "../src/domain.srp" as domain;
+
+bind (ok, a, b, c, total) = domain.credits(1000000);
+assert(ok);
+assert(a == 3);
+assert(b == 4);
+assert(c == 999993);
+assert(total == 10999970);
+bind (bad, _, _, _, denied) = domain.credits(1000001);
+assert(bad == false);
+assert(denied == 0);

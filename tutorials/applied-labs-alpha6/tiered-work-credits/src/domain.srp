@@ -1,0 +1,19 @@
+pub pure funcra through(value: integer, band: integer) -> integer {
+    if value <= 0 {
+        return 0;
+    }
+    if value > band {
+        return band;
+    }
+    return value;
+}
+
+pub pure funcra credits(units: integer) -> tuple<boolean, integer, integer, integer, integer> {
+    if units < 0 or units > 1000000 {
+        return (false, 0, 0, 0, 0);
+    }
+    bind low = through(units, 3);
+    bind middle = through(units - low, 4);
+    bind high = units - low - middle;
+    return (true, low, middle, high, low * 5 + middle * 8 + high * 11);
+}
