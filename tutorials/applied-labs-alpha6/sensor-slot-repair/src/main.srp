@@ -1,0 +1,7 @@
+import "domain.srp" as domain;
+
+bind before = [array: 15, -1, 30, 33];
+bind (first, after) = domain.repair(before, 1);
+print(first, before[1], after[1]);
+bind (second, unchanged) = domain.repair(after, 2);
+print(second, unchanged == after);

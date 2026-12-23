@@ -1,0 +1,8 @@
+import "../src/domain.srp" as domain;
+
+bind (s0, _) = domain.calculate(0, 0, 10, 10);
+assert(s0 == "invalid setup");
+bind (s1, _) = domain.calculate(10, 0, 10, 9);
+assert(s1 == "invalid reading");
+bind (s2, _) = domain.calculate(0, -1, 10, 9);
+assert(s2 == "invalid reading");

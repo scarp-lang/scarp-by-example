@@ -1,0 +1,10 @@
+import "../src/domain.srp" as domain;
+
+bind source = [array: 5, -1, 8, 2];
+bind (decision, repaired) = domain.repair(source, 1);
+assert(decision == "estimated");
+assert(source[1] == -1);
+assert(repaired[0] == 5);
+assert(repaired[1] == 6);
+assert(repaired[2] == 8);
+assert(repaired[3] == 2);

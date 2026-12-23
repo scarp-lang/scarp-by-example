@@ -1,0 +1,8 @@
+import "domain.srp" as domain;
+
+bind (first, clicks) = domain.calculate(998, 4, 1000, 20);
+print(first, clicks);
+bind (second, excess) = domain.calculate(600, 5, 1000, 20);
+print(second, excess);
+bind (same, zero) = domain.calculate(44, 44, 1000, 0);
+print(same, zero);

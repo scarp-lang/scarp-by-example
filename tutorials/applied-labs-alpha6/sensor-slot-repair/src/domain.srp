@@ -1,0 +1,19 @@
+pub pure funcra valid_reading(value: integer) -> boolean {
+    return value >= 0 and value <= 10000;
+}
+
+pub pure funcra repair(readings: array<integer, 4>, idx: integer) -> tuple<string, array<integer, 4>> {
+    if idx < 1 or idx > 2 {
+        return ("not an interior slot", readings);
+    }
+    if (readings[idx] == -1) == false {
+        return ("already populated", readings);
+    }
+    bind lower = readings[idx - 1];
+    bind upper = readings[idx + 1];
+    if valid_reading(lower) == false or valid_reading(upper) == false {
+        return ("cannot estimate", readings);
+    }
+    bind midpoint = (lower + upper) / 2;
+    return ("estimated", array_set(readings, idx, midpoint));
+}
