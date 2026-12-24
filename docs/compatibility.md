@@ -87,3 +87,5 @@ The [exact-values workshop](../tutorials/alpha20-exact-values/README.md) ([เคนเค
 The [alpha.10 foundations workshop](../tutorials/alpha10-foundations/README.md) uses immutable source `44fcd0f77ccb92648cdb1fc7632495c506c87cb3`. Its redirected stdin and interactive capability requirements describe that release, not the newer default interactive behavior of `exec`.
 
 The [alpha.11 Decimal workshop](../tutorials/exact-decimal/README.md) uses immutable source `79b57395957f47e1270ee542a856c844b82386de`. Its constructors, rounding and interactive gate predate alpha.20 decimal literal syntax. Each workshop has a separate real-compiler verifier and three-platform CI. No current course fixtures are replaced.
+
+For a separate runnable lesson on statement output and explicit result or option values, see [Conditional outcomes](../tutorials/conditional-outcomes/README.md). It does not change the course target.

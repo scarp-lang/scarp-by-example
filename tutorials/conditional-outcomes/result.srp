@@ -1,0 +1,9 @@
+bind result = if 7 > 9 {
+    new result<integer, string>::Ok(7)
+} else {
+    new result<integer, string>::Err("9 is greater than 7.")
+};
+match on result {
+    case Ok(value) { print(value); }
+    case Err(message) { print(message); }
+}
