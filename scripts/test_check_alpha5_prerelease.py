@@ -39,22 +39,11 @@ class Alpha5MilestoneTests(unittest.TestCase):
         self.assertIn('TAG = "v0.1.0-alpha.4"', old)
         self.assertIn("2eeed0aa52ccb59523307841ad8ffbd83f8911a8", old)
 
-    def test_publication_workflow_retains_immutable_release_gates(self):
-        workflow = (ROOT / ".github/workflows/course-prerelease.yml").read_text(encoding="utf-8")
-        for fragment in (
-            "scarp-by-example-alpha5-prerelease",
-            "TAG: v0.1.0-alpha.5",
-            "python scripts/check_alpha5_prerelease.py",
-            "--notes-file docs/releases/v0.1.0-alpha.5.md",
-            'if [[ "$main_sha" != "$SOURCE_SHA" ]]',
-            'for workflow in "Verify Scarp examples" "Build and publish course catalog"',
-            '.head_sha == $sha and .event == "push"',
-            'conclusion == "success"',
-            '--target "$SOURCE_SHA"',
-            "--prerelease",
-            'gh release view "$TAG"',
-        ):
-            self.assertIn(fragment, workflow)
+    def test_automatic_course_prerelease_workflow_is_retired(self):
+        workflows = ROOT / ".github/workflows"
+        self.assertFalse((workflows / "course-prerelease.yml").exists())
+        self.assertTrue((workflows / "examples.yml").is_file())
+        self.assertTrue((workflows / "pages.yml").is_file())
 
 
 if __name__ == "__main__":
