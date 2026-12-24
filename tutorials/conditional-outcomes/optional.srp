@@ -1,0 +1,13 @@
+funcra missing() -> option<integer> {
+    print("9 is greater than 7.");
+    return new option<integer>::None();
+}
+bind choice = if 7 > 9 {
+    new option<integer>::Some(7)
+} else {
+    missing()
+};
+match on choice {
+    case Some(value) { print(value); }
+    case None {}
+}
