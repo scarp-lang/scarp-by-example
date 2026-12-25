@@ -1,0 +1,2 @@
+var divisor = 0;
+print(12 / divisor);
