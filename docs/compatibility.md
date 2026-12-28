@@ -2,17 +2,17 @@
 
 Scarp is a development-stage programming language. This learning repository selects an **immutable, publicly published compiler source commit**; a tag alone does not prove compatibility without real operating-system tests.
 
-## Proposed active course target: Scarp alpha.20
+## Active course target: Scarp v0.0.9-alpha.2
 
 | Property | Target |
 | --- | --- |
-| Published release | [Scarp v0.0.6-alpha.20](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alpha.20), 24 November 2026 (prerelease) |
-| Exact annotated-tag source | [`b1a9347f93540fdf95b0ddecba4adc55a3b4bb98`](https://github.com/scarp-lang/scarp/commit/b1a9347f93540fdf95b0ddecba4adc55a3b4bb98) |
+| Published release | [Scarp v0.0.9-alpha.2](https://github.com/scarp-lang/scarp/releases/tag/v0.0.9-alpha.2), 28 December 2026 (prerelease) |
+| Exact annotated-tag source | [`45233a9e7dac6742465377edbeba40a69a81ed59`](https://github.com/scarp-lang/scarp/commit/45233a9e7dac6742465377edbeba40a69a81ed59) |
 | Machine-readable target | [`docs/compiler-target.json`](compiler-target.json) |
 | Main verification | [Linux, Windows and macOS source/output jobs](../.github/workflows/examples.yml), [Pages/catalog build](../.github/workflows/pages.yml), compiler-target tests and historical source fidelity |
-| Previous active target | [Scarp v0.0.6-alpha.19](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alpha.19), `e534e73a81c9500e3aef9f3d51cafa0bc7bbcf75` |
+| Previous active target | [Scarp v0.0.6-alpha.20](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alpha.20), `b1a9347f93540fdf95b0ddecba4adc55a3b4bb98` |
 
-**Integration status:** The annotated `v0.0.6-alpha.20` tag points to the exact compiler source commit above. This PR proposes that published source as the active target while preserving all **60 numbered lessons**, including their original alpha.18/19 source provenance. Existing fixtures remain intact. Historical alpha.13, alpha.14 and alpha.15 checks continue to use their independent release source commits. Linux/Windows/macOS and Pages validations plus maintainer review are required before merging; PR creation does not deploy the website.
+**Integration status:** The published tag resolves to the source commit above. All 60 numbered source and stdout fixtures retain their original provenance. The independent historical workshop pins are unchanged. GitHub CI validates the release checkout on Linux, Windows, and macOS; a pull request does not deploy Pages.
 
 ## Source-language support and limits
 
@@ -25,7 +25,7 @@ Scarp is a development-stage programming language. This learning repository sele
 - Alpha.14 improves pattern diagnostics and deterministic map projections. Its [structured-patterns workshop](../tutorials/structured-patterns/README.md) stays pinned to the separately published alpha.14 source; the nine-case lab retains its E0004 JSON diagnostics and exact outputs.
 - Historical alpha.15 caps token and AST inspection source files at 1 MiB and meters equal-length string equality/inequality by UTF-8 bytes. The new [source-backed limits tutorial](../tutorials/alpha15-limits/README.md) ([हिन्दी](hi/alpha15-limits.md)) covers both. Semantic-cache revision validation and checked ELF64 shifts are Rust embedding APIs, not new Scarp syntax.
 
-**Scope:** The active CLI runs programs with the local interpreter. Rust embedding interfaces for native C11/ELF64 object generation are experimental and restricted: no general `scarp compile` CLI, unrestricted native compilation, browser interpreter, networking, async runtime, GPU backend or automatic differentiation is implied.
+**Scope:** These course commands use the local interpreter. This compiler also has restricted native and C11 paths; their presence does not imply native support for every course lesson or runtime execution in a web browser. See the published prerelease notes for its exact feature and platform boundaries.
 
 - Alpha.16 introduces bounded finite-vector median/quantile and Unicode text and integer helpers.
 - Alpha.17 introduces fixed-array `array_len` and `array_get_or` and an explicitly interactive `input_boolean` path.
@@ -37,12 +37,12 @@ Scarp is a development-stage programming language. This learning repository sele
 
 ## Build the exact active compiler
 
-The `v0.0.6-alpha.20` annotated tag dereferences to **`b1a9347f93540fdf95b0ddecba4adc55a3b4bb98`**. Both CI workflows pin this source commit at `.compiler`. They separately check out alpha.13 as `.compiler-alpha13` and alpha.15 as `.compiler-alpha15` for their historic workshop/boundary regressions; those copies are not interchangeable.
+The `v0.0.9-alpha.2` annotated tag dereferences to **`45233a9e7dac6742465377edbeba40a69a81ed59`**. Both CI workflows pin this source commit at `.compiler`. They separately check out alpha.13 as `.compiler-alpha13` and alpha.15 as `.compiler-alpha15` for their historic workshop/boundary regressions; those copies are not interchangeable.
 
 ~~~sh
 git clone https://github.com/scarp-lang/scarp.git
 cd scarp
-git checkout b1a9347f93540fdf95b0ddecba4adc55a3b4bb98
+git checkout 45233a9e7dac6742465377edbeba40a69a81ed59
 cargo build --locked --offline
 ./target/debug/scarp version
 ~~~
@@ -64,7 +64,7 @@ To verify the **historical** alpha.13 workshop, separately build the exact alpha
 python scripts/verify_alpha13_compat.py --compiler /path/to/alpha13/scarp --compiler-source /path/to/alpha13/compiler/git/checkout
 ~~~
 
-For the historical alpha.14 structured-pattern, diagnostic and frozen 55-lesson workshops, build source commit `43627b74af5fccccc5e233e98207413983ebafc1` in a separate checkout and run `scripts/verify_alpha14_patterns.py`, `scripts/verify_alpha14_diagnostics.py` and `scripts/verify_alpha14_course.py` using that binary and source directory (the frozen lesson verifier only needs the compiler executable). The active alpha.20 binary cannot replace these pinned provenance checks.
+For the historical alpha.14 structured-pattern, diagnostic and frozen 55-lesson workshops, build source commit `43627b74af5fccccc5e233e98207413983ebafc1` in a separate checkout and run `scripts/verify_alpha14_patterns.py`, `scripts/verify_alpha14_diagnostics.py` and `scripts/verify_alpha14_course.py` using that binary and source directory (the frozen lesson verifier only needs the compiler executable). The active course binary cannot replace these pinned provenance checks.
 
 Historical programs and fixtures are compared to their original committed sources and executed against the corresponding release. CLI version, silent static verification and byte-exact UTF-8 stdout are checked. Python-only tests do not replace running the actual compiler.
 
@@ -80,7 +80,7 @@ Scarp syntax remains unstable between prereleases. See the [compiler releases ar
 
 ## Independent published alpha.20 workshop
 
-The [exact-values workshop](../tutorials/alpha20-exact-values/README.md) ([हिन्दी](hi/alpha20-exact-values.md)) retains its own published alpha.20 pin, even when the active numbered course uses that version. Its five programs and six negative cases run on all three supported hosts. Decimal literal and tuple indexed assignment support must not be inferred for older releases.
+The [exact-values workshop](../tutorials/alpha20-exact-values/README.md) ([हिन्दी](hi/alpha20-exact-values.md)) retains its own published alpha.20 pin, independently of the active numbered course. Its five programs and six negative cases run on all three supported hosts. Decimal literal and tuple indexed assignment support must not be inferred for older releases.
 
 ### Historical alpha.10 and alpha.11 workshops
 

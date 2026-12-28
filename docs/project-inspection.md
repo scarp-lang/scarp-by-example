@@ -1,6 +1,6 @@
 # Inspect a Scarp project without executing it
 
-**Current course compiler:** [Scarp v0.0.6-alpha.17](https://github.com/scarp-lang/scarp/releases/tag/v0.0.6-alpha.17), source commit `7831a37939965f557ce746e1d86bf82d3d629f74` (**prerelease**, not stable). Project-directory inspection was introduced in compiler alpha.5 and is retained.
+**Current course compiler:** [Scarp v0.0.9-alpha.2](https://github.com/scarp-lang/scarp/releases/tag/v0.0.9-alpha.2), source commit `45233a9e7dac6742465377edbeba40a69a81ed59` (**prerelease**, not stable). Project-directory inspection was introduced in compiler alpha.5 and is retained.
 
 Introduced in the published alpha.5 CLI: `scarp inspect modules --json PROJECT_DIRECTORY`. This resolves an explicit `Scarp.project`, statically checks its entrypoint and relative imports, then emits **schema-version-1 module metadata**. It does **not** run `print` or any ordinary program statement.
 
@@ -74,3 +74,21 @@ The interpreter still cannot build a native Scarp executable from `.srp` using a
 For compiler compatibility and reproducible source verification, see [the pinned source policy](compatibility.md), [CLI quickstart](cli-quickstart.md) and [project creation tutorial](project-workflow.md).
 
 **Next exercise:** [trace declarations and uses in the source-navigation workshop](https://scarp-lang.github.io/scarp-by-example/projects/source-navigation/). It covers shadowed bindings and named argument references with the same pinned compiler.
+
+## Check what rebuilds after a change
+
+With Scarp v0.0.9-alpha.2, run these commands from the course repository root:
+
+~~~sh
+scarp inspect modules --json tutorials/module-inspection
+scarp inspect modules --affected=1 --json tutorials/module-inspection
+~~~
+
+The first command shows the module IDs for this snapshot: entry module `0`
+(`src/main.srp`) and dependency `1` (`src/lib/math.srp`).
+The second starts at dependency 1. It reports rebuild waves `[[1], [0]]`:
+rebuild the dependency before the importer. The entry's `next_hop` is `1`,
+the import on that route. Module IDs are local to the inspected snapshot;
+reinspect the graph before reusing an ID in a changed project.
+
+To split project tests, use the separate [test sharding example](project-workflow.md#split-the-test-inventory).
