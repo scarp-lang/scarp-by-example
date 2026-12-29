@@ -1,0 +1,2 @@
+bind divisor = 3;
+print(12 / divisor);
