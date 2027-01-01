@@ -83,7 +83,10 @@ def smoke_test(compiler: Path, timeout: int = 15, *, expected_version: str | Non
         raise CliSmokeError("diagnose --json: invalid JSON") from error
     if (capabilities.get("schema_version") != 1
             or capabilities.get("static_verify") is not True
-            or capabilities.get("native_executable") is not False):
+            or capabilities.get("execution") != "interpreter"
+            or capabilities.get("native_executable") is not (
+                capabilities.get("version") == "0.0.9-alpha.2"
+            )):
         raise CliSmokeError("diagnose --json: misleading or unsupported capabilities")
     target = json.loads((ROOT / "docs/compiler-target.json").read_text(encoding="utf-8"))
     if capabilities.get("version") != (expected_version or target["version"]) or capabilities.get("project_workflow") is not True:
@@ -141,7 +144,52 @@ def smoke_test(compiler: Path, timeout: int = 15, *, expected_version: str | Non
     project_inspection_smoke(compiler, timeout)
     symbol_navigation_smoke(compiler, timeout)
     source_navigation_project_smoke(compiler, timeout)
+    if capabilities["version"] == "0.0.9-alpha.2":
+        alpha2_workflows_smoke(compiler, timeout)
     print("PASS: Scarp-first CLI, projects, source-navigation workshop, static inspection and launch.")
+
+
+def alpha2_workflows_smoke(compiler: Path, timeout: int) -> None:
+    """Check the published dependency-impact and deterministic test-shard CLI."""
+    project = ROOT / "tutorials/module-inspection"
+    inventory = invoke(compiler, "inspect", "modules", "--json", str(project), timeout=timeout)
+    require(inventory, "alpha.2 module inventory", nonempty_stdout=True, stderr=b"")
+    graph = json.loads(inventory.stdout)
+    entry = graph["entry"]
+    modules = {module["id"]: module for module in graph["modules"]}
+    dependencies = modules[entry]["dependencies"]
+    if len(dependencies) != 1:
+        raise CliSmokeError("module-impact fixture no longer has exactly one direct dependency")
+    dependency = dependencies[0]
+    impact = invoke(compiler, "inspect", "modules", f"--affected={dependency}", "--json",
+                    str(project), timeout=timeout)
+    require(impact, "alpha.2 module impact", nonempty_stdout=True, stderr=b"")
+    report = json.loads(impact.stdout)
+    affected = [(row["source"], row["distance"], row["next_hop"]) for row in report["affected"]]
+    if (report["schema_version"] != 1 or report["kind"] != "scarp.module-impact"
+            or report["source"] != dependency
+            or affected != [(dependency, 0, None), (entry, 1, dependency)]
+            or report["rebuild_waves"] != [[dependency], [entry]]):
+        raise CliSmokeError("unexpected rebuild order, affected modules, or next_hop proof")
+
+    project = ROOT / "tutorials/declarative-project"
+    seen: list[str] = []
+    for selection, expected in (
+        ("1/2", "tests/01-multiplication.srp"), ("2/2", "tests/02-input.srp"),
+    ):
+        listed = invoke(compiler, "test", "--json", "--list", "--shard", selection,
+                        str(project), timeout=timeout)
+        require(listed, f"alpha.2 test shard {selection}", nonempty_stdout=True, stderr=b"")
+        report = json.loads(listed.stdout)
+        if (report["schema_version"] != 1 or report["mode"] != "list" or report["discovered"] != 1
+                or report["tests"] != [{"path": expected, "status": "discovered"}]):
+            raise CliSmokeError(f"wrong deterministic test selection for {selection}")
+        seen.append(expected)
+    all_tests = invoke(compiler, "test", "--json", "--list", str(project), timeout=timeout)
+    require(all_tests, "alpha.2 unsharded inventory", nonempty_stdout=True, stderr=b"")
+    if [row["path"] for row in json.loads(all_tests.stdout)["tests"]] != seen:
+        raise CliSmokeError("disjoint shard inventory differs from unsharded inventory")
+    print("PASS: alpha.2 dependency-first rebuild waves, next hop and disjoint test shards.")
 
 
 def scaffold_contract(version: str) -> tuple[str, bytes, bytes]:
@@ -152,7 +200,7 @@ def scaffold_contract(version: str) -> tuple[str, bytes, bytes]:
               b'    entry: "src/main.srp"\n'
               b'    type: "application"\n'
               b'    dependencies {}\n}\n')
-    if version == "0.0.6-alpha.20":
+    if version in {"0.0.6-alpha.20", "0.0.9-alpha.2"}:
         return "scarp.project", modern, modern.replace(b"src/main.srp", b"../outside.srp")
     if version in {"0.0.6-alpha.14", "0.0.6-alpha.19"}:
         return "Scarp.project", legacy, legacy.replace(b"src/main.srp", b"../outside.srp")
@@ -179,7 +227,7 @@ def project_smoke(compiler: Path, timeout: int, *, version: str) -> None:
         names = {entry.name for entry in project.iterdir()}
         if manifest_name not in names or ({"Scarp.project", "scarp.project"} - {manifest_name}) & names:
             raise CliSmokeError("create wrote an unexpected manifest filename")
-        if version == "0.0.6-alpha.20":
+        if version in {"0.0.6-alpha.20", "0.0.9-alpha.2"}:
             for directory in ("src", "tests", "examples"):
                 if not (project / directory).is_dir():
                     raise CliSmokeError(f"create omitted v2 scaffold directory {directory}")
